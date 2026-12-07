@@ -1,0 +1,27 @@
+# AGENTS.md
+
+`Readable Values` shows values in a note in a form that is easier to read, while the note and every copy keep the raw form. The first and only preset today is amounts: numbers.
+
+## Design
+
+1. **Detect, render, copy.** A value is detected in the text, rendered for the reader, and copied in its raw form. The note is never written to.
+2. **Raw numbers are grouped visually, never with an inserted character.** Each digit group after the first is wrapped in a `readable-values-group` span (Reading view) or a CodeMirror mark (Live Preview) with a left margin from `--readable-values-group-gap`. A selection copy, a drag or an export therefore carries the raw digits. Inserting a separator character would make every copy carry it, which is the problem the plugin exists to avoid.
+3. **Formatted numbers get a copy button.** A number already written with separators keeps its text and gets an icon-only button after it, which copies the raw form. The button holds no text, so a selection copy never picks it up, and it needs no hover, so it works on mobile.
+4. **Detection is conservative.** A raw number is grouped only next to an ISO 4217 code (`Intl.supportedValuesOf('currency')`), or with the opt-in long-number setting. A formatted number is read only when its form is certain (both marks, an apostrophe, a no-break or thin space, a plain space with a decimal part, or two or more commas); one separator with no decimal part is read only when the user picks how. A number never starts after a letter, digit or joining character and never ends before one, so ids, versions, dates, times, phone numbers and paths are left alone. Code, math, links, tags, HTML, comments and the properties block are skipped by element (Reading view) or by syntax-tree name (Live Preview).
+5. **No lookbehind in any regular expression.** iOS before 16.4 does not support it, and the community directory's review flags it, so the start boundary is checked by hand in `matchAtBoundaries`.
+
+## Layout
+
+- `src/amounts/find-amounts.ts`: the pure detector, with every pattern and boundary rule.
+- `src/amounts/amount-elements.ts`: the DOM for a grouped number and for the copy button, shared by both views.
+- `src/reading-view/decorate-amounts.ts`: the Reading view post-processor, walking text nodes outside the skipped elements.
+- `src/live-preview/amounts-extension.ts`: the Live Preview view plugin. Source mode is left alone.
+- `src/plugin.ts`: wiring, the clipboard write and its notice, and the refresh of open views on a settings change.
+
+## Prior art
+
+Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides regex groups (no render form, no copy form), `Secret Mask` masks values in prefixed code spans and copies them whole, and `Human Readable Dates` shows dates as relative labels. None groups digits or keeps a raw copy form for numbers in running text. The README's See also table carries the same list.
+
+## Next presets
+
+Dates, phone numbers, bank account numbers, sizes and durations, and user-defined rules (a pattern with named groups, a render template and a copy template) are planned as further presets on the same detect-render-copy model.

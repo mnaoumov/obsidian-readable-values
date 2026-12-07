@@ -1,0 +1,22 @@
+/**
+ * The gap between digit groups is a margin, not a character, so a selection copy yields the raw digits.
+ * Themes and snippets can change it through `--readable-values-group-gap`.
+ */
+body {
+  --readable-values-group-gap: 0.25em;
+}
+
+.readable-values-group {
+  margin-inline-start: var(--readable-values-group-gap);
+}
+
+.readable-values-copy-button {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: 0.15em;
+  padding: 0 2px;
+  height: auto;
+  user-select: none;
+
+  --icon-size: var(--icon-xs);
+}

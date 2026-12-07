@@ -1,0 +1,11 @@
+{
+  "author": "mnaoumov",
+  "authorUrl": "https://github.com/mnaoumov/",
+  "description": "Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.",
+  "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
+  "id": "readable-values",
+  "isDesktopOnly": false,
+  "minAppVersion": "1.15.1",
+  "name": "Readable Values",
+  "version": "0.0.0"
+}
