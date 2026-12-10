@@ -1,22 +1,61 @@
 # Readable Values
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-readable-values)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![GitHub downloads](https://img.shields.io/github/downloads/mnaoumov/obsidian-readable-values/total)](https://github.com/mnaoumov/obsidian-readable-values/releases)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-readable-values)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![GitHub downloads](https://img.shields.io/github/downloads/mnaoumov/obsidian-readable-values/total)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-readable-values?label=Obsidian)](https://github.com/mnaoumov/obsidian-readable-values/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-readable-values/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-readable-values/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-readable-values)
 
 Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.
 
-Store amounts the way calculators, spreadsheets and scripts read them, with no thousands separator, and still read them at a glance. In Reading view and Live Preview, `5539000 MXN` shows its digits in groups of three, with spacing rather than an inserted character, so a copy still gives `5539000`. A number already written with separators, such as `1,234.56` in a web clipping, gets a small button that copies `1234.56`. Code, ids, versions, dates, links and properties are left alone, and the note itself is never changed.
+<!-- markdownlint-disable MD033 -->
 
-## Demo vault
+<a href="https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/images/films/copy-raw.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-readable-values/HEAD/images/films/copy-raw.png"><img src="images/films/copy-raw.gif" alt="In Reading view, raw amounts such as 5539000 MXN show their digits in groups, and the copy button after 1,234,567.89 copies 1234567.89" width="600"></picture></a>
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does and why you would want it, with a button you can press to watch it happen.
+<!-- markdownlint-enable MD033 -->
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+- Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`.
+- Numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
+- Code, ids, versions, dates, links and properties are left alone.
+- The note itself is never changed, in Reading view or Live Preview.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+## Quick start
 
-1. Running the `Readable Values: Open demo vault` command.
-2. Downloading `readable-values-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-readable-values/releases). It unzips into a single `readable-values-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. The plugin is not available in [the official Community Plugins repository](https://community.obsidian.md) yet: install it with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
+2. Open a note holding an amount with a currency code, such as `5539000 MXN`: its digits show in groups of three.
+
+The documentation is an interactive demo vault, with buttons that switch each setting for real. You can open it by:
+
+1. [Browsing it online](https://mnaoumov.dev/obsidian-readable-values/), with nothing installed.
+2. Running the `Readable Values: Open demo vault` command, on desktop.
+3. Downloading `readable-values-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-readable-values/releases).
+
+## Feature tour
+
+### Raw amounts
+
+A number with no thousands separator is the form calculators, spreadsheets and scripts read, so `Readable Values` keeps it in the note and shows it in digit groups. The groups are spacing rather than an inserted character, so a selection copy, a drag or an export still carries the raw digits. A number next to an ISO 4217 currency code is grouped by default, and **Group long numbers** groups any long number.
+
+More: [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/)
+
+### Formatted numbers
+
+Text you did not write, such as a web clipping or a bank statement, carries numbers like `1,234.56` that a calculator reads wrong. The text stays as written, and a small icon button after the number copies its raw form, `1234.56`. It holds no text, so selecting the line still copies it as written, and it needs no hover, so it works on a phone.
+
+More: [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/)
+
+### What is left alone
+
+Code, ids, version numbers, dates, times, phone numbers, paths, links, tags and note properties never change, whatever the settings. A number with one separator and no decimal part, such as `1,234`, is read only when you say how.
+
+More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-readable-values/): the demo vault as a website.
+- [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/): which raw numbers are grouped, and the long-number setting.
+- [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/): the forms that get a copy button, and single separators.
+- [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/): everything that never changes.
+- [Settings](https://mnaoumov.dev/obsidian-readable-values/guides/settings/): every setting and its default.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `readable-values`) are hidden by default.
+- [Contributing](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CONTRIBUTING.md): setup, and `npm run check` to reproduce the Community directory scanner's findings locally.
+- [Beta versions](https://github.com/mnaoumov/obsidian-readable-values/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
 
 ## See also
 
@@ -30,37 +69,11 @@ A copy of the vault ships with every release. You can access it via any of the f
 
 Last searched for similar plugins on 2026-12-07.
 
-## Installation
-
-The plugin is not available in [the official Community Plugins repository](https://community.obsidian.md) yet.
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Development checks
-
-Run `npm run check` to run release checks and reproduce the Community directory scanner's findings locally with `check-plugin --scanner`. See [CONTRIBUTING](./CONTRIBUTING.md) for setup. The scanner needs network access and installs its linters on each run, which can take a few minutes.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `readable-values`) are hidden.
-
-If you need to enable them refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
-
 ## Support
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://www.buymeacoffee.com/mnaoumov" target="_blank">Support this plugin</a>
+<a href="https://www.buymeacoffee.com/mnaoumov" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217"></a>
 
 <!-- markdownlint-enable MD033 -->
 
