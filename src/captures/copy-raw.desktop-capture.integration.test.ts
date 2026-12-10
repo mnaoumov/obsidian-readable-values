@@ -48,9 +48,7 @@ const FILMS_DIRECTORY = join(process.cwd(), 'demo-films');
 const FILM_NAME = 'copy-raw';
 
 const NOTE_PATH = 'Moving budget.md';
-const NOTE_TEXT = `# Moving budget
-
-## Stored raw, read in groups
+const NOTE_TEXT = `## Stored raw, read in groups
 
 - Flat: 5539000 MXN
 - Furniture: USD 18450.75
@@ -70,7 +68,6 @@ const CONTAINER_SELECTOR = '.markdown-reading-view';
 const GROUP_SELECTOR = '.readable-values-group';
 const COPY_BUTTON_SELECTOR = `.readable-values-copy-button[data-raw="${RAW_FORMATTED_NUMBER}"]`;
 const NOTICE_SELECTOR = '.notice';
-const TOOLTIP_SELECTOR = '.tooltip';
 
 /**
  * A render settle: a poll can say the state behind a frame has arrived, never that its pixels have.
@@ -115,7 +112,6 @@ describe('desktop demo film', () => {
     await film.shot(await shoot(), { caption: 'Raw amounts read in digit groups; the note keeps the raw digits', hold: 2.5 });
 
     await hoverCopyButton();
-    await waitForSelector(TOOLTIP_SELECTOR, true);
     await settle();
     await film.shot(await shoot(), { caption: 'A number written with separators gets a copy button', hold: 1.5 });
 
@@ -126,7 +122,6 @@ describe('desktop demo film', () => {
     await film.shot(await shoot(), { caption: `It copies the raw form, ${RAW_FORMATTED_NUMBER}`, hold: 2 });
 
     await resetPointerAndNotices();
-    await waitForSelector(TOOLTIP_SELECTOR, false);
     await waitForSelector(NOTICE_SELECTOR, false);
     await settle();
     await film.shot(await shoot(), { caption: 'Raw amounts read in digit groups; the note keeps the raw digits', hold: 0.5 });
@@ -191,7 +186,7 @@ async function openNote(): Promise<void> {
 }
 
 /**
- * Moves the pointer off the copy button, so its tooltip closes, and closes the copy notice, so the last frame
+ * Moves the pointer off the copy button, so its hover highlight goes, and closes the copy notice, so the last frame
  * shows the state the first one did.
  */
 async function resetPointerAndNotices(): Promise<void> {
@@ -253,7 +248,7 @@ async function waitForSelector(selector: string, shouldExist: boolean): Promise<
     poll: ({ selector: elementSelector }): boolean => activeDocument.querySelector(elementSelector) !== null,
     timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS,
     timeoutMessage: `${selector} ${shouldExist ? 'to appear' : 'to go'}`,
-    until: (exists: boolean): boolean => exists === shouldExist,
+    until: (doesExist: boolean): boolean => doesExist === shouldExist,
     vaultPath: vaultPath()
   });
 }
