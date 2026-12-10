@@ -21,6 +21,14 @@ const DEMO_VAULT_TEST_FILES = 'src/**/*.demo-vault.integration.test.ts';
 const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
 
 /**
+ * The README hero film (`npm run capture:films`). Named `*.desktop-capture.` so no standard project collects
+ * it, and routed here by its file name, so a later capture project with the same suffix never re-records it.
+ */
+const FILMS_CAPTURE_DESKTOP_TEST_FILES = 'src/**/copy-raw.desktop-capture.integration.test.ts';
+
+const CAPTURE_TIMEOUT_IN_MILLISECONDS = 300_000;
+
+/**
  * Where every `.svelte` / `.vue` import in a unit test's module graph is sent. Compiling a single-file
  * component is the bundler's job, and the plugin that does it is a dependency only of the bundler that
  * was chosen — so a unit test that imports the plugin's own code would otherwise fail on a file vitest
@@ -54,6 +62,14 @@ export const config = defineObsidianPluginVitestConfig({
           include: [DEMO_VAULT_TEST_FILES],
           name: 'integration-tests:demo-vault',
           testTimeout: DEMO_VAULT_TIMEOUT_IN_MILLISECONDS
+        }
+      },
+      {
+        test: {
+          ...context.desktop,
+          include: [FILMS_CAPTURE_DESKTOP_TEST_FILES],
+          name: 'capture-films:desktop',
+          testTimeout: CAPTURE_TIMEOUT_IN_MILLISECONDS
         }
       }
     ];

@@ -12,6 +12,7 @@
     "build": "jiti scripts/build.ts",
     "build:clean": "jiti scripts/build-clean.ts",
     "build:compile": "jiti scripts/build-compile.ts",
+    "capture:films": "jiti scripts/capture-films.ts",
     "check": "jiti scripts/check.ts",
     "commit": "jiti scripts/commit.ts",
     "dev": "jiti scripts/dev.ts",
