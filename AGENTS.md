@@ -18,6 +18,10 @@
 - `src/live-preview/amounts-extension.ts`: the Live Preview view plugin. Source mode is left alone.
 - `src/plugin.ts`: wiring, the clipboard write and its notice, and the refresh of open views on a settings change.
 
+## Documentation site
+
+`https://mnaoumov.dev/obsidian-readable-values/` is built from `demo-vault/` by `npm run docs:build` (`buildPluginDocsSite` from `@mnaoumov/obsidian-dev-toolkit/docs-site/plugin-docs-site`, configured in `scripts/docs-site-config.ts`), and deployed by `.github/workflows/build-pages.yml` on each release or a dispatch on `main`. A numbered vault-root note becomes `guides/<slug>/` with its number dropped (`01 Raw amounts.md` is `guides/raw-amounts/`), `00 Start.md` is the home page, and other notes are pages under `vault/`. Renaming a numbered note therefore moves its URL, which the README links to. The generated pages under `docs/src/content/docs/` are gitignored.
+
 ## Prior art
 
 Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides regex groups (no render form, no copy form), `Secret Mask` masks values in prefixed code spans and copies them whole, and `Human Readable Dates` shows dates as relative labels. None groups digits or keeps a raw copy form for numbers in running text. The README's See also table carries the same list.
