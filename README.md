@@ -32,17 +32,35 @@ The documentation is an interactive demo vault, with buttons that switch each se
 
 A number with no thousands separator is the form calculators, spreadsheets and scripts read, so `Readable Values` keeps it in the note and shows it in digit groups. The groups are spacing rather than an inserted character, so a selection copy, a drag or an export still carries the raw digits. A number next to an ISO 4217 currency code is grouped by default, and **Group long numbers** groups any long number.
 
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="A budget table in Reading view: 5539000 MXN, USD 18450.75 and the other raw amounts shown in digit groups" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
 More: [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/)
 
 ### Formatted numbers
 
 Text you did not write, such as a web clipping or a bank statement, carries numbers like `1,234.56` that a calculator reads wrong. The text stays as written, and a small icon button after the number copies its raw form, `1234.56`. It holds no text, so selecting the line still copies it as written, and it needs no hover, so it works on a phone.
 
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="A pasted bank statement in Live Preview: each number written with separators, such as 1,234,567.89 and 12.345,60, has a copy button after it" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
 More: [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/)
 
 ### What is left alone
 
 Code, ids, version numbers, dates, times, phone numbers, paths, links, tags and note properties never change, whatever the settings. A number with one separator and no decimal part, such as `1,234`, is read only when you say how.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A note of ids, versions, dates, a phone number, a path, a link, a tag and code: only the amount 1250000 MXN is shown in digit groups" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
 
 More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/)
 
