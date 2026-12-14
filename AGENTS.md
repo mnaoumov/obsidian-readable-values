@@ -30,6 +30,10 @@ Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides r
 
 Dates, phone numbers, bank account numbers, sizes and durations, and user-defined rules (a pattern with named groups, a render template and a copy template) are planned as further presets on the same detect-render-copy model.
 
+## Releasing
+
+Two paths, both from `main`. On CI: `gh workflow run release.yml -f bump=patch` (add `-f dry-run=true` to rehearse), which runs the gate, makes the release commit and tag, publishes and attests. Locally: `npm run release -- patch --changelog-file=<file>` (without the file it waits on an editor), which publishes by itself; `attest-release-assets.yml` then attests its assets on `release: published`, and `gh workflow run attest-release-assets.yml -f tag=<tag>` attests a release whose run never happened. `release.yml` has no tag-push trigger on purpose: on a push the `inputs` context is empty, so `dry-run` gets `''` and `GitHub` refuses the run. The attestations are signed by the toolkit's reusable workflow, so verify with `gh attestation verify <asset> --owner mnaoumov --signer-repo mnaoumov/obsidian-dev-toolkit`.
+
 ## Screenshots
 
 `npm run capture:screenshots` writes the three feature-tour frames, `images/screenshots/screenshot-desktop-1.png` to `-3.png` (committed), from `src/captures/screenshots.desktop-capture.integration.test.ts` (the `capture-screenshots:desktop` project, routed by file name so it never re-records the film). They are also the community directory listing's screenshots, in the same order, so a changed frame is re-uploaded there (at most 5 per form factor). Run `npm run build` first. The demo-vault suite needs `CodeScript Toolkit` in `demo-vault/.obsidian/plugins/` (ignored by `git`); a fresh checkout installs it with `npx obsidian-integration-testing bootstrap-demo-vault --demo-vault demo-vault --plugin fix-require-modules --min-version 13.8.0`.
