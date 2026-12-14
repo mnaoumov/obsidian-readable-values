@@ -1,15 +1,12 @@
 name: Release
 
-# Two ways in. A tag pushed by a local `npm run release` publishes that tag. A dispatch cuts the release on CI, with
-# The tests first: start it from the Actions tab or with `gh workflow run release.yml -f bump=patch`. The reusable
-# Workflow then runs the gate on the head of the default branch, prepares the release commit and tag, pushes the tag,
-# Builds, archives `demo-vault/`, attests and publishes the release, and only then fast-forwards the default branch. In
-# Tag mode `bump` is empty, so it takes the tag path.
+# Cuts a release on CI, with the tests first: start it from the Actions tab or with
+# `gh workflow run release.yml -f bump=patch`. The reusable workflow runs the gate on the head of the default branch,
+# Prepares the release commit and tag, pushes the tag, builds, archives `demo-vault/`, attests and publishes the
+# Release, and only then fast-forwards the default branch. A local `npm run release` publishes by itself, and
+# `attest-release-assets.yml` attests its assets.
 
 on:
-  push:
-    tags:
-      - '*'
   workflow_dispatch:
     inputs:
       bump:
