@@ -1,6 +1,6 @@
 {
   "name": "readable-values",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.",
   "type": "module",
   "main": "main.js",
