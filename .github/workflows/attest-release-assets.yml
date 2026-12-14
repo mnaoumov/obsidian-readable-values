@@ -1,0 +1,25 @@
+name: Attest Release Assets
+
+# Attests the build provenance of the assets a local `npm run release` uploaded. A dispatch with a tag attests that
+# release again, for one whose run did not happen.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release whose assets to attest
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+  attestations: write
+
+jobs:
+  attest:
+    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-attest-release-assets.yml@15.4.0
+    with:
+      tag: ${{ inputs.tag }}
