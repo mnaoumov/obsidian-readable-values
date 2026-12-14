@@ -30,6 +30,10 @@ Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides r
 
 Dates, phone numbers, bank account numbers, sizes and durations, and user-defined rules (a pattern with named groups, a render template and a copy template) are planned as further presets on the same detect-render-copy model.
 
+## Screenshots
+
+`npm run capture:screenshots` writes the three feature-tour frames, `images/screenshots/screenshot-desktop-1.png` to `-3.png` (committed), from `src/captures/screenshots.desktop-capture.integration.test.ts` (the `capture-screenshots:desktop` project, routed by file name so it never re-records the film). They are also the community directory listing's screenshots, in the same order, so a changed frame is re-uploaded there (at most 5 per form factor). Run `npm run build` first. The demo-vault suite needs `CodeScript Toolkit` in `demo-vault/.obsidian/plugins/` (ignored by `git`); a fresh checkout installs it with `npx obsidian-integration-testing bootstrap-demo-vault --demo-vault demo-vault --plugin fix-require-modules --min-version 13.8.0`.
+
 ## Demo film
 
 `npm run capture:films` records the README hero film from `src/captures/copy-raw.desktop-capture.integration.test.ts` (the `capture-films:desktop` project in `scripts/vitest-config.ts`) and encodes it into `images/films/` (GIF, MP4 and poster, committed); its PNG frames go to the gitignored `demo-films/`. Run `npm run build` first, since the suite loads the built plugin. Obsidian's `aria-label` tooltip never shows on the off-screen capture window, so the film does not wait for it.
