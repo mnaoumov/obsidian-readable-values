@@ -7,6 +7,7 @@ import { PluginSettingsTabBase } from '@mnaoumov/obsidian-lib/plugin/plugin-sett
 import type { PluginSettings } from './plugin-settings.ts';
 
 import { AmbiguousSeparator } from './amounts/ambiguous-separator.ts';
+import { DateStyle } from './presets/find-dates.ts';
 
 const MIN_LONG_NUMBER_DIGITS = 4;
 
@@ -112,6 +113,94 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             });
             /* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
             this.bind({ propertyName: 'ambiguousSeparator', valueComponent: dropdown });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Show a phone number written in the E.164 form, such as ');
+          appendCodeBlock(f, '+12025550123');
+          f.appendText(', with its country code and digit groups apart. A copy still gives the number as written.');
+        }),
+        name: 'Group phone numbers',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldGroupPhoneNumbers', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Show an IBAN or a CLABE written as one run, such as ');
+          appendCodeBlock(f, 'DE89370400440532013000');
+          f.appendText(
+            ', in groups of four, and add a copy button to an IBAN written in groups that copies it with no spaces. Only numbers whose check digits are right count.'
+          );
+        }),
+        name: 'Group bank account numbers',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldGroupBankDetails', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Show a date written as ');
+          appendCodeBlock(f, '2026-12-05');
+          f.appendText(' in your own format. A copy still gives the date as written.');
+        }),
+        name: 'Show dates in your format',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldShowDates', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: 'How long a date is shown, when dates are shown in your format.',
+        name: 'Date style',
+        render: (setting) => {
+          setting.addDropdown((dropdown) => {
+            /* eslint-disable perfectionist/sort-objects -- The options are listed from shortest to longest. */
+            dropdown.addOptions({
+              [DateStyle.Short]: 'Short',
+              [DateStyle.Medium]: 'Medium',
+              [DateStyle.Long]: 'Long',
+              [DateStyle.Full]: 'Full'
+            });
+            /* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
+            this.bind({ propertyName: 'dateStyle', valueComponent: dropdown });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Show a size in bytes, such as ');
+          appendCodeBlock(f, '1536000000 B');
+          f.appendText(', in the largest binary unit it reaches, ');
+          appendCodeBlock(f, '1.43 GiB');
+          f.appendText('. A copy still gives the size as written.');
+        }),
+        name: 'Show sizes in larger units',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldShowSizes', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Show a duration in seconds or milliseconds, such as ');
+          appendCodeBlock(f, '5400 s');
+          f.appendText(', in days, hours, minutes and seconds, ');
+          appendCodeBlock(f, '1 h 30 min');
+          f.appendText('. A copy still gives the duration as written.');
+        }),
+        name: 'Show durations in larger units',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldShowDurations', valueComponent: toggle });
           });
         }
       })

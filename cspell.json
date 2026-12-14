@@ -70,7 +70,11 @@
     "linejoin",
     "resvg",
     "satteri",
-    "unhover"
+    "unhover",
+    "CLABE",
+    "IBAN",
+    "kibibyte",
+    "libphonenumber"
   ],
   "ignoreRegExpList": [
     "/GHSA(-[0-9a-z]{4}){3}/g"

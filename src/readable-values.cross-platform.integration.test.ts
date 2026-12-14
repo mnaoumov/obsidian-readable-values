@@ -19,7 +19,30 @@ interface AmountsState {
   readonly text: string;
 }
 
+interface DateState {
+  readonly display: string;
+  readonly selectionText: string;
+  readonly sourceWidth: number;
+}
+
+/**
+ * The part of the plugin the date test reaches: its settings component is protected, so the test reads it by shape.
+ */
+interface PluginWithDateSettings {
+  readonly pluginSettingsComponent: SettingsHolder;
+}
+
+interface SettingsHolder {
+  readonly settings: ShowDatesSettings;
+}
+
+interface ShowDatesSettings {
+  readonly shouldShowDates: boolean;
+}
+
 const NOTE_PATH = 'rv/Amounts.md';
+const DATE_NOTE_PATH = 'rv/Dates.md';
+const DATE_NOTE_CONTENT = 'Due 2026-12-05.\n';
 const NOTE_CONTENT = 'Paid 1234567 MXN on 2026-12-05.\n\nTotal 1,234.56 in `9876543 USD`.\n';
 const POLL_TIMEOUT_IN_MILLISECONDS = 60_000;
 
@@ -109,5 +132,54 @@ describe('readable values', () => {
       vaultPath
     });
     expect(noteText).toBe(NOTE_CONTENT);
+  });
+
+  it('shows a date in the reader\'s form in Reading view while a selection keeps the ISO text', async () => {
+    const vaultPath = getTemporaryVault().path;
+
+    await evalInObsidian({
+      async callback({ app, content, notePath }): Promise<void> {
+        const plugin = app.plugins.getPlugin('readable-values') as null | PluginWithDateSettings;
+        if (!plugin) {
+          throw new Error('The plugin is not loaded.');
+        }
+        Object.assign(plugin.pluginSettingsComponent.settings, { shouldShowDates: true });
+        if (!app.vault.getFolderByPath('rv')) {
+          await app.vault.createFolder('rv');
+        }
+        const file = app.vault.getFileByPath(notePath) ?? await app.vault.create(notePath, content);
+        await app.workspace.getLeaf(false).openFile(file, { active: true, state: { mode: 'preview' } });
+      },
+      input: { content: DATE_NOTE_CONTENT, notePath: DATE_NOTE_PATH },
+      vaultPath
+    });
+
+    const state = await pollInObsidian({
+      poll({ app }): DateState {
+        const paragraphEl = app.workspace.getMostRecentLeaf()?.view.containerEl.querySelector(':scope .markdown-reading-view p');
+        const valueEl = paragraphEl?.querySelector('.readable-values-replaced');
+        if (!paragraphEl || !valueEl) {
+          return { display: '', selectionText: '', sourceWidth: -1 };
+        }
+        const selection = activeWindow.getSelection();
+        selection?.selectAllChildren(paragraphEl);
+        const selectionText = selection?.toString() ?? '';
+        selection?.removeAllRanges();
+        return {
+          display: activeWindow.getComputedStyle(valueEl, '::before').content,
+          selectionText,
+          sourceWidth: valueEl.querySelector('.readable-values-source')?.getBoundingClientRect().width ?? -1
+        };
+      },
+      timeoutInMilliseconds: POLL_TIMEOUT_IN_MILLISECONDS,
+      timeoutMessage: 'Reading view date',
+      until: (dateState) => dateState.display !== '',
+      vaultPath
+    });
+
+    const expectedDisplay = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(Date.UTC(2026, 11, 5));
+    expect(state.display).toBe(JSON.stringify(expectedDisplay));
+    expect(state.sourceWidth).toBe(0);
+    expect(state.selectionText).toBe('Due 2026-12-05.');
   });
 });

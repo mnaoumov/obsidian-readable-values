@@ -27,6 +27,24 @@ Find them in Obsidian under **Settings → Community plugins → `Readable Value
 - `ambiguousSeparator`
   - `skip` by default, shown as **Single separator**. How to read a number with one kind of separator and no decimal part: `skip` leaves it alone, `comma` reads a comma as a digit-group mark, and `dot` reads a dot as one.
 
+## Phone numbers and bank details
+
+- `shouldGroupPhoneNumbers`
+  - on by default, shown as **Group phone numbers**. Shows a phone number in the E.164 form with its country code and digit groups apart. See [04 Phone numbers and bank details](<./04 Phone numbers and bank details.md>).
+- `shouldGroupBankDetails`
+  - on by default, shown as **Group bank account numbers**. Shows an IBAN or a CLABE written as one run in groups of four, and adds a copy button to an IBAN written in groups.
+
+## Dates, sizes and durations
+
+- `shouldShowDates`
+  - off by default, shown as **Show dates in your format**. Shows an ISO date such as `2026-12-05` the way your system writes dates. See [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>).
+- `dateStyle`
+  - `medium` by default, shown as **Date style**. How long a shown date is: `short`, `medium`, `long` or `full`.
+- `shouldShowSizes`
+  - off by default, shown as **Show sizes in larger units**. Shows a size in bytes, such as `1536000000 B`, in the largest binary unit it reaches.
+- `shouldShowDurations`
+  - off by default, shown as **Show durations in larger units**. Shows a duration in seconds or milliseconds, such as `5400 s`, in days, hours, minutes and seconds.
+
 ## Try it
 
 ```code-button

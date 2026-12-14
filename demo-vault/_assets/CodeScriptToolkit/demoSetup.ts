@@ -17,12 +17,18 @@ const DEFAULT_LONG_NUMBER_MIN_DIGITS = 5;
  */
 const DEFAULT_SETTINGS = {
   ambiguousSeparator: 'skip',
+  dateStyle: 'medium',
   longNumberMinDigits: DEFAULT_LONG_NUMBER_MIN_DIGITS,
+  shouldGroupBankDetails: true,
   shouldGroupCurrencyAmounts: true,
   shouldGroupLongNumbers: false,
+  shouldGroupPhoneNumbers: true,
   shouldRenderInLivePreview: true,
   shouldRenderInReadingView: true,
-  shouldShowCopyButton: true
+  shouldShowCopyButton: true,
+  shouldShowDates: false,
+  shouldShowDurations: false,
+  shouldShowSizes: false
 };
 
 /**

@@ -127,7 +127,7 @@
     "fundingUrl": "",
     "fundingUsername": "mnaoumov",
     "obsidianConfigFolder": "",
-    "pluginDescription": "Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.",
+    "pluginDescription": "Shows numbers, phone numbers, bank account numbers, dates, sizes and durations in a form that is easier to read, while the note and every copy keep the raw value.",
     "pluginId": "readable-values",
     "pluginName": "Readable Values",
     "preset": "all-in-one"

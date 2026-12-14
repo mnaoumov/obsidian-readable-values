@@ -48,4 +48,4 @@ caption: Reset the settings
 await require('/demoSetup.ts').resetSettings(app);
 ```
 
-Manual equivalent: set each row of the settings tab back to its default, listed in [04 Settings](<./04 Settings.md>).
+Manual equivalent: set each row of the settings tab back to its default, listed in [06 Settings](<./06 Settings.md>).

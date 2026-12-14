@@ -13,12 +13,12 @@ import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import type { PluginSettings } from './plugin-settings.ts';
 
 import {
-  createAmountsExtension,
-  refreshAmountsEffect
-} from './live-preview/amounts-extension.ts';
+  createValuesExtension,
+  refreshValuesEffect
+} from './live-preview/values-extension.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
-import { decorateAmounts } from './reading-view/decorate-amounts.ts';
+import { decorateValues } from './reading-view/decorate-values.ts';
 
 export class Plugin extends PluginBase {
   protected override async onloadImpl(): Promise<void> {
@@ -50,12 +50,12 @@ export class Plugin extends PluginBase {
       postProcessor: (el) => {
         const settings = getSettings();
         if (settings.shouldRenderInReadingView) {
-          decorateAmounts(el, settings, copyRaw);
+          decorateValues(el, settings, copyRaw);
         }
       }
     });
 
-    new PluginEditorExtensionRegistrar(this).registerEditorExtension(createAmountsExtension({ copyRaw, getSettings }));
+    new PluginEditorExtensionRegistrar(this).registerEditorExtension(createValuesExtension({ copyRaw, getSettings }));
 
     for (const eventName of ['loadSettings', 'saveSettings'] as const) {
       const eventRef = pluginSettingsComponent.on(eventName, () => {
@@ -98,6 +98,6 @@ export class Plugin extends PluginBase {
 
   private refreshViews(): void {
     invokeAsyncSafely(() => rerenderPreviews({ app: this.app }));
-    dispatchToAllMarkdownEditorViews(this.app, { effects: refreshAmountsEffect.of(null) });
+    dispatchToAllMarkdownEditorViews(this.app, { effects: refreshValuesEffect.of(null) });
   }
 }

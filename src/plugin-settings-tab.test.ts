@@ -53,7 +53,13 @@ describe('PluginSettingsTab', () => {
       'shouldGroupLongNumbers',
       'longNumberMinDigits',
       'shouldShowCopyButton',
-      'ambiguousSeparator'
+      'ambiguousSeparator',
+      'shouldGroupPhoneNumbers',
+      'shouldGroupBankDetails',
+      'shouldShowDates',
+      'dateStyle',
+      'shouldShowSizes',
+      'shouldShowDurations'
     ]);
   });
 

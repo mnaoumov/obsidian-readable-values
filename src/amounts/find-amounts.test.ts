@@ -25,15 +25,17 @@ describe('findAmounts', () => {
   describe('raw numbers', () => {
     it('groups a number followed by a currency code', () => {
       const [match] = findAmounts('Paid 5539 MXN today', DEFAULTS);
-      expect(match).toEqual({ from: 5, groups: [{ from: 1, to: 4 }], kind: 'raw', raw: '5539', to: 9 });
+      expect(match).toEqual({ display: '5539', from: 5, groups: [{ from: 1, to: 4 }], kind: 'raw', preset: 'amount', raw: '5539', to: 9 });
     });
 
     it('groups a number preceded by a currency code, decimals included', () => {
       const [match] = findAmounts('USD 1234567.89', DEFAULTS);
       expect(match).toEqual({
+        display: '1234567.89',
         from: 4,
         groups: [{ from: 1, to: 4 }, { from: 4, to: 7 }],
         kind: 'raw',
+        preset: 'amount',
         raw: '1234567.89',
         to: 14
       });

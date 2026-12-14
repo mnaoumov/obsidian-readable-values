@@ -1,55 +1,14 @@
+import type {
+  ValueGroup,
+  ValueMatch
+} from '../values/value-match.ts';
+
+import {
+  addIfFree,
+  matchAtBoundaries,
+  ValuePreset
+} from '../values/value-match.ts';
 import { AmbiguousSeparator } from './ambiguous-separator.ts';
-
-/**
- * A digit group of a raw number that is shown apart from the one before it.
- */
-export interface AmountGroup {
-  /**
-   * The offset the group starts at, relative to the number's start.
-   */
-  readonly from: number;
-
-  /**
-   * The offset the group ends at, relative to the number's start.
-   */
-  readonly to: number;
-}
-
-/**
- * How a number was written.
- */
-export type AmountKind = 'formatted' | 'raw';
-
-/**
- * A number found in a text, with what the reader sees and what a copy yields.
- */
-export interface AmountMatch {
-  /**
-   * The offset the number starts at, its sign included.
-   */
-  readonly from: number;
-
-  /**
-   * Every digit group after the first, with offsets relative to {@link from}. Empty for a formatted number, which
-   * already shows its groups.
-   */
-  readonly groups: readonly AmountGroup[];
-
-  /**
-   * Whether the number was written with separators (`formatted`), or as bare digits (`raw`).
-   */
-  readonly kind: AmountKind;
-
-  /**
-   * The raw form: an optional `-`, the digits with no separator, and `.` before a decimal part.
-   */
-  readonly raw: string;
-
-  /**
-   * The offset the number ends at.
-   */
-  readonly to: number;
-}
 
 /**
  * The settings that decide which numbers are found.
@@ -122,16 +81,18 @@ const AMBIGUOUS_PATTERNS: Readonly<Record<AmbiguousSeparator, readonly Formatted
  * @param settings - The settings that decide which numbers count.
  * @returns The numbers, in text order, never overlapping.
  */
-export function findAmounts(text: string, settings: FindAmountsSettings): AmountMatch[] {
-  const matches: AmountMatch[] = [];
+export function findAmounts(text: string, settings: FindAmountsSettings): ValueMatch[] {
+  const matches: ValueMatch[] = [];
 
   if (settings.shouldShowCopyButton) {
     for (const pattern of [...CERTAIN_PATTERNS, ...AMBIGUOUS_PATTERNS[settings.ambiguousSeparator]]) {
-      for (const match of matchAtBoundaries(text, pattern.regExp)) {
+      for (const match of matchAtBoundaries({ beforeCharRegExp: BEFORE_CHAR_REG_EXP, regExp: pattern.regExp, text })) {
         addIfFree(matches, {
+          display: match[0],
           from: match.index,
           groups: [],
           kind: 'formatted',
+          preset: ValuePreset.Amount,
           raw: pattern.toRaw(match[0]),
           to: match.index + match[0].length
         });
@@ -139,7 +100,7 @@ export function findAmounts(text: string, settings: FindAmountsSettings): Amount
     }
   }
 
-  for (const match of matchAtBoundaries(text, RAW_REG_EXP)) {
+  for (const match of matchAtBoundaries({ beforeCharRegExp: BEFORE_CHAR_REG_EXP, regExp: RAW_REG_EXP, text })) {
     const digits = match[0];
     const from = match.index;
     const to = from + digits.length;
@@ -156,9 +117,11 @@ export function findAmounts(text: string, settings: FindAmountsSettings): Amount
       continue;
     }
     addIfFree(matches, {
+      display: digits,
       from,
       groups: getGroups(integerStart, integerEnd),
       kind: 'raw',
+      preset: ValuePreset.Amount,
       raw: digits,
       to
     });
@@ -167,19 +130,12 @@ export function findAmounts(text: string, settings: FindAmountsSettings): Amount
   return matches.sort((a, b) => a.from - b.from);
 }
 
-function addIfFree(matches: AmountMatch[], candidate: AmountMatch): void {
-  if (matches.some((match) => match.from < candidate.to && candidate.from < match.to)) {
-    return;
-  }
-  matches.push(candidate);
-}
-
 function createRegExp(body: string): RegExp {
   return new RegExp(`-?(?:${body})${AFTER}`, 'gu');
 }
 
-function getGroups(integerStart: number, integerEnd: number): AmountGroup[] {
-  const groups: AmountGroup[] = [];
+function getGroups(integerStart: number, integerEnd: number): ValueGroup[] {
+  const groups: ValueGroup[] = [];
   const firstGroupLength = (integerEnd - integerStart) % GROUP_SIZE || GROUP_SIZE;
   for (let from = integerStart + firstGroupLength; from < integerEnd; from += GROUP_SIZE) {
     groups.push({ from, to: from + GROUP_SIZE });
@@ -191,15 +147,4 @@ function hasCurrencyCode(text: string, from: number, to: number): boolean {
   const codeBefore = CODE_BEFORE_REG_EXP.exec(text.slice(0, from))?.groups?.['code'];
   const codeAfter = CODE_AFTER_REG_EXP.exec(text.slice(to))?.groups?.['code'];
   return [codeBefore, codeAfter].some((code) => code !== undefined && CURRENCY_CODES.has(code));
-}
-
-/**
- * Lists the matches of a global regular expression that start at a number boundary.
- *
- * @param text - The text.
- * @param regExp - The global regular expression.
- * @returns The matches whose preceding character does not join them to something else.
- */
-function matchAtBoundaries(text: string, regExp: RegExp): RegExpExecArray[] {
-  return [...text.matchAll(regExp)].filter((match) => match.index === 0 || !BEFORE_CHAR_REG_EXP.test(text.charAt(match.index - 1)));
 }
