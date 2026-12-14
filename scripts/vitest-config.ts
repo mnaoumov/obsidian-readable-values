@@ -26,6 +26,13 @@ const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
  */
 const FILMS_CAPTURE_DESKTOP_TEST_FILES = 'src/**/copy-raw.desktop-capture.integration.test.ts';
 
+/**
+ * The README feature-tour and directory listing frames (`npm run capture:screenshots`). They share the
+ * `*.desktop-capture.` suffix with the film, so each capture project names its own file: refreshing the
+ * screenshots never re-records the film.
+ */
+const SCREENSHOTS_CAPTURE_DESKTOP_TEST_FILES = 'src/**/screenshots.desktop-capture.integration.test.ts';
+
 const CAPTURE_TIMEOUT_IN_MILLISECONDS = 300_000;
 
 /**
@@ -69,6 +76,14 @@ export const config = defineObsidianPluginVitestConfig({
           ...context.desktop,
           include: [FILMS_CAPTURE_DESKTOP_TEST_FILES],
           name: 'capture-films:desktop',
+          testTimeout: CAPTURE_TIMEOUT_IN_MILLISECONDS
+        }
+      },
+      {
+        test: {
+          ...context.desktop,
+          include: [SCREENSHOTS_CAPTURE_DESKTOP_TEST_FILES],
+          name: 'capture-screenshots:desktop',
           testTimeout: CAPTURE_TIMEOUT_IN_MILLISECONDS
         }
       }
