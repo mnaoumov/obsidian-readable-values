@@ -17,26 +17,19 @@ import {
   vi
 } from 'vitest';
 
-import type { AmountsExtensionSettings } from './amounts-extension.ts';
+import type { ValuesExtensionSettings } from './values-extension.ts';
 
-import { AmbiguousSeparator } from '../amounts/ambiguous-separator.ts';
-import { AmountCssClass } from '../amounts/amount-elements.ts';
+import { PluginSettings } from '../plugin-settings.ts';
+import { ValueCssClass } from '../values/value-elements.ts';
 import {
-  createAmountsExtension,
-  refreshAmountsEffect
-} from './amounts-extension.ts';
+  createValuesExtension,
+  refreshValuesEffect
+} from './values-extension.ts';
 
 const PARSE_TIMEOUT_IN_MILLISECONDS = 1000;
 const LIVE_PREVIEW_FIELD = castTo<StateField<boolean>>(editorLivePreviewField);
 
-const SETTINGS: AmountsExtensionSettings = {
-  ambiguousSeparator: AmbiguousSeparator.Skip,
-  longNumberMinDigits: 5,
-  shouldGroupCurrencyAmounts: true,
-  shouldGroupLongNumbers: false,
-  shouldRenderInLivePreview: true,
-  shouldShowCopyButton: true
-};
+const SETTINGS: ValuesExtensionSettings = Object.assign(new PluginSettings(), { locale: 'en-US', shouldShowDates: true });
 
 // A minimal language that names backtick spans `inline-code`, the way Obsidian's Markdown mode does.
 const inlineCodeLanguage = StreamLanguage.define({
@@ -64,7 +57,8 @@ afterEach(() => {
 interface CreateViewOptions {
   readonly copyRaw?: (raw: string) => void;
   readonly isLivePreview?: boolean;
-  readonly settings?: AmountsExtensionSettings;
+  readonly selection?: number;
+  readonly settings?: ValuesExtensionSettings;
 }
 
 function createView(doc: string, options: CreateViewOptions = {}): EditorView {
@@ -73,10 +67,11 @@ function createView(doc: string, options: CreateViewOptions = {}): EditorView {
     parent: document.body,
     state: EditorState.create({
       doc,
+      ...(options.selection !== undefined && { selection: { anchor: options.selection } }),
       extensions: [
         LIVE_PREVIEW_FIELD.init(() => options.isLivePreview ?? true),
         inlineCodeLanguage,
-        createAmountsExtension({ copyRaw: options.copyRaw ?? vi.fn(), getSettings: () => currentSettings })
+        createValuesExtension({ copyRaw: options.copyRaw ?? vi.fn(), getSettings: () => currentSettings })
       ]
     })
   });
@@ -86,10 +81,14 @@ function createView(doc: string, options: CreateViewOptions = {}): EditorView {
 }
 
 function groupTexts(view: EditorView): string[] {
-  return [...view.contentDOM.querySelectorAll(`.${AmountCssClass.Group}`)].map((el) => el.textContent);
+  return [...view.contentDOM.querySelectorAll(`.${ValueCssClass.Group}`)].map((el) => el.textContent);
 }
 
-describe('createAmountsExtension', () => {
+function replacedTexts(view: EditorView): string[] {
+  return [...view.contentDOM.querySelectorAll(`.${ValueCssClass.Replaced}`)].map((el) => el.textContent);
+}
+
+describe('createValuesExtension', () => {
   it('marks the digit groups of a raw amount and leaves the text as written', () => {
     const view = createView('Paid 1234567 MXN');
     expect(groupTexts(view)).toEqual(['234', '567']);
@@ -99,7 +98,7 @@ describe('createAmountsExtension', () => {
   it('adds a copy button after a formatted number', () => {
     const copyRaw = vi.fn();
     const view = createView('Total 1,234.56', { copyRaw });
-    const buttonEl = view.contentDOM.querySelector<HTMLButtonElement>(`.${AmountCssClass.CopyButton}`);
+    const buttonEl = view.contentDOM.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`);
     expect(buttonEl?.getAttribute('aria-label')).toBe('Copy 1234.56');
     buttonEl?.click();
     expect(copyRaw).toHaveBeenCalledWith('1234.56');
@@ -129,9 +128,9 @@ describe('createAmountsExtension', () => {
   it('rebuilds on a refresh after a settings change', () => {
     const view = createView('1234 USD');
     currentSettings = { ...SETTINGS, shouldGroupCurrencyAmounts: false };
-    view.dispatch({ selection: { anchor: 1 } });
+    view.dispatch({ effects: [] });
     expect(groupTexts(view)).toEqual(['234']);
-    view.dispatch({ effects: refreshAmountsEffect.of(null) });
+    view.dispatch({ effects: refreshValuesEffect.of(null) });
     expect(groupTexts(view)).toEqual([]);
   });
 
@@ -142,16 +141,32 @@ describe('createAmountsExtension', () => {
       doc: '1234 USD',
       extensions: [
         LIVE_PREVIEW_FIELD.init(() => false),
-        createAmountsExtension({ copyRaw: vi.fn(), getSettings: () => SETTINGS })
+        createValuesExtension({ copyRaw: vi.fn(), getSettings: () => SETTINGS })
       ]
     }));
     expect(groupTexts(view)).toEqual([]);
   });
 
+  it('shows a replaced value in its readable form until the selection reaches it', () => {
+    const view = createView('Due 2026-12-05 and 2026-12-06', { selection: 0 });
+    expect(replacedTexts(view)).toEqual(['Dec 5, 2026', 'Dec 6, 2026']);
+    expect(view.contentDOM.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`)?.title).toBe('2026-12-05');
+    view.dispatch({ selection: { anchor: 6 } });
+    expect(replacedTexts(view)).toEqual(['Dec 6, 2026']);
+    expect(view.state.doc.toString()).toBe('Due 2026-12-05 and 2026-12-06');
+  });
+
+  it('treats an equal replaced value as the same widget', () => {
+    const view = createView('2026-12-05 x', { selection: 12 });
+    const valueEl = view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`);
+    view.dispatch({ changes: { from: 12, insert: 'y' } });
+    expect(view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`)).toBe(valueEl);
+  });
+
   it('treats an equal copy button as the same widget', () => {
     const view = createView('1,234.56');
-    const buttonEl = view.contentDOM.querySelector(`.${AmountCssClass.CopyButton}`);
+    const buttonEl = view.contentDOM.querySelector(`.${ValueCssClass.CopyButton}`);
     view.dispatch({ changes: { from: 8, insert: ' ' } });
-    expect(view.contentDOM.querySelector(`.${AmountCssClass.CopyButton}`)).toBe(buttonEl);
+    expect(view.contentDOM.querySelector(`.${ValueCssClass.CopyButton}`)).toBe(buttonEl);
   });
 });

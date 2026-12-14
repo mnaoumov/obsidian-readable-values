@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-readable-values)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![GitHub downloads](https://img.shields.io/github/downloads/mnaoumov/obsidian-readable-values/total)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-readable-values?label=Obsidian)](https://github.com/mnaoumov/obsidian-readable-values/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-readable-values/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-readable-values/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-readable-values)
 
-Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.
+Shows numbers, phone numbers, bank account numbers, dates, sizes and durations in a form that is easier to read, while the note and every copy keep the raw value.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -10,9 +10,10 @@ Shows numbers with digit grouping and adds a copy-raw button to formatted ones, 
 
 <!-- markdownlint-enable MD033 -->
 
-- Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`.
-- Numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
-- Code, ids, versions, dates, links and properties are left alone.
+- Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`, and numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
+- Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and copy as written.
+- Optionally, dates such as `2026-12-05` read in your own format, and sizes and durations such as `1536000000 B` and `5400 s` in larger units, while every copy keeps the text as written.
+- Code, ids, versions, links and properties are left alone.
 - The note itself is never changed, in Reading view or Live Preview.
 
 ## Quick start
@@ -54,7 +55,7 @@ More: [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/f
 
 ### What is left alone
 
-Code, ids, version numbers, dates, times, phone numbers, paths, links, tags and note properties never change, whatever the settings. A number with one separator and no decimal part, such as `1,234`, is read only when you say how.
+Code, ids, version numbers, times, paths, links, tags and note properties never change, whatever the settings, and a date or a phone number is never read as an amount. A number with one separator and no decimal part, such as `1,234`, is read only when you say how.
 
 <!-- markdownlint-disable MD033 -->
 

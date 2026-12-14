@@ -1,0 +1,69 @@
+import type { FindAmountsSettings } from '../amounts/find-amounts.ts';
+import type { DateStyle } from '../presets/find-dates.ts';
+import type { ValueMatch } from './value-match.ts';
+
+import { findAmounts } from '../amounts/find-amounts.ts';
+import { findBankDetails } from '../presets/find-bank-details.ts';
+import { findDates } from '../presets/find-dates.ts';
+import { findPhoneNumbers } from '../presets/find-phone-numbers.ts';
+import {
+  findDurations,
+  findSizes
+} from '../presets/find-sizes-and-durations.ts';
+import { addIfFree } from './value-match.ts';
+
+/**
+ * The settings that decide which values are found and how they are shown.
+ */
+export interface FindValuesSettings extends FindAmountsSettings {
+  readonly dateStyle: DateStyle;
+
+  /**
+   * The locale to show dates, sizes and durations in. Left out, it is the reader's own.
+   */
+  readonly locale?: string;
+
+  readonly shouldGroupBankDetails: boolean;
+  readonly shouldGroupPhoneNumbers: boolean;
+  readonly shouldShowDates: boolean;
+  readonly shouldShowDurations: boolean;
+  readonly shouldShowSizes: boolean;
+}
+
+/**
+ * Finds the values in a text that are shown in a readable form, running every enabled preset in order: dates, phone
+ * numbers, bank details, sizes, durations, then amounts. When two overlap, the earlier preset keeps its match, so the
+ * more specific rule wins over the general one, such as a CLABE over a long number.
+ *
+ * @param text - The text, such as one line of a note.
+ * @param settings - The settings that decide which values count.
+ * @returns The values, in text order, never overlapping.
+ */
+export function findValues(text: string, settings: FindValuesSettings): ValueMatch[] {
+  const quantitySettings = { locale: settings.locale };
+  const presets: (() => ValueMatch[])[] = [];
+  if (settings.shouldShowDates) {
+    presets.push(() => findDates(text, { dateStyle: settings.dateStyle, locale: settings.locale }));
+  }
+  if (settings.shouldGroupPhoneNumbers) {
+    presets.push(() => findPhoneNumbers(text));
+  }
+  if (settings.shouldGroupBankDetails) {
+    presets.push(() => findBankDetails(text));
+  }
+  if (settings.shouldShowSizes) {
+    presets.push(() => findSizes(text, quantitySettings));
+  }
+  if (settings.shouldShowDurations) {
+    presets.push(() => findDurations(text, quantitySettings));
+  }
+  presets.push(() => findAmounts(text, settings));
+
+  const matches: ValueMatch[] = [];
+  for (const preset of presets) {
+    for (const match of preset()) {
+      addIfFree(matches, match);
+    }
+  }
+  return matches.sort((a, b) => a.from - b.from);
+}

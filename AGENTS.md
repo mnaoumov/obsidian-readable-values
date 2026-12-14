@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`Readable Values` shows values in a note in a form that is easier to read, while the note and every copy keep the raw form. The first and only preset today is amounts: numbers.
+`Readable Values` shows values in a note in a form that is easier to read, while the note and every copy keep the raw form. Its presets are amounts (numbers), phone numbers, bank details (IBAN and CLABE), dates, sizes and durations.
 
 ## Design
 
@@ -8,14 +8,20 @@
 2. **Raw numbers are grouped visually, never with an inserted character.** Each digit group after the first is wrapped in a `readable-values-group` span (Reading view) or a CodeMirror mark (Live Preview) with a left margin from `--readable-values-group-gap`. A selection copy, a drag or an export therefore carries the raw digits. Inserting a separator character would make every copy carry it, which is the problem the plugin exists to avoid.
 3. **Formatted numbers get a copy button.** A number already written with separators keeps its text and gets an icon-only button after it, which copies the raw form. The button holds no text, so a selection copy never picks it up, and it needs no hover, so it works on mobile.
 4. **Detection is conservative.** A raw number is grouped only next to an ISO 4217 code (`Intl.supportedValuesOf('currency')`), or with the opt-in long-number setting. A formatted number is read only when its form is certain (both marks, an apostrophe, a no-break or thin space, a plain space with a decimal part, or two or more commas); one separator with no decimal part is read only when the user picks how. A number never starts after a letter, digit or joining character and never ends before one, so ids, versions, dates, times, phone numbers and paths are left alone. Code, math, links, tags, HTML, comments and the properties block are skipped by element (Reading view) or by syntax-tree name (Live Preview).
-5. **No lookbehind in any regular expression.** iOS before 16.4 does not support it, and the community directory's review flags it, so the start boundary is checked by hand in `matchAtBoundaries`.
+5. **No lookbehind in any regular expression.** iOS before 16.4 does not support it, and the community directory's review flags it, so the start boundary is checked by hand in `matchAtBoundaries` (`src/values/value-match.ts`).
+6. **Three ways to show a value, one per `ValueKind`.** `raw`: its own text with a margin before each group (amounts, phone numbers, IBAN and CLABE as one run). `formatted`: its own text and a copy button (amounts with separators, an IBAN in groups). `replaced`: another text in its place (dates, sizes, durations). In Reading view a replaced value keeps its text in a `readable-values-source` span sized to nothing and draws the reader's form from `data-display` with `::before`, which a selection never takes, so a selection copy yields the text as written. In Live Preview it is a replace widget, dropped while the selection touches the value so its text shows for editing; the editor copies document text, so a copy is exact there by construction.
+7. **Presets run in a fixed order and the first match wins** (`src/values/find-values.ts`): dates, phone numbers, bank details, sizes, durations, then amounts last, as the most general rule, so a CLABE is never grouped as a long number. Presets that only add spacing (phone numbers, bank details) are on by default; those that replace the text (dates, sizes, durations) are off, so an update never changes how an existing note reads.
+8. **Every preset has a real check.** A date must exist (`2026-02-30` does not); a phone number's country code must be on the ITU list (`COUNTRY_CODE_TABLE`, prefix-free); an IBAN must match its country's length and pass mod 97; a CLABE must pass its 3-7-1 weighted check digit. Phone grouping is generic (3-3-4 for `+1`, else threes ending on fours), not `libphonenumber`'s national formats, to keep the bundle small; the copy form is exact either way.
 
 ## Layout
 
-- `src/amounts/find-amounts.ts`: the pure detector, with every pattern and boundary rule.
-- `src/amounts/amount-elements.ts`: the DOM for a grouped number and for the copy button, shared by both views.
-- `src/reading-view/decorate-amounts.ts`: the Reading view post-processor, walking text nodes outside the skipped elements.
-- `src/live-preview/amounts-extension.ts`: the Live Preview view plugin. Source mode is left alone.
+- `src/values/value-match.ts`: `ValueMatch`, `ValueKind`, `ValuePreset` and the shared helpers (`addIfFree`, `groupsFromSizes`, `matchAtBoundaries`).
+- `src/values/find-values.ts`: runs the enabled presets in order and drops overlaps.
+- `src/amounts/find-amounts.ts`: the amounts detector, with every pattern and boundary rule.
+- `src/presets/`: one pure detector per other preset (`find-dates.ts`, `find-phone-numbers.ts`, `find-bank-details.ts`, `find-sizes-and-durations.ts`).
+- `src/values/value-elements.ts`: the DOM for each kind and for the copy button, shared by both views.
+- `src/reading-view/decorate-values.ts`: the Reading view post-processor, walking text nodes outside the skipped elements.
+- `src/live-preview/values-extension.ts`: the Live Preview view plugin. Source mode is left alone.
 - `src/plugin.ts`: wiring, the clipboard write and its notice, and the refresh of open views on a settings change.
 
 ## Documentation site
@@ -28,7 +34,11 @@ Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides r
 
 ## Next presets
 
-Dates, phone numbers, bank account numbers, sizes and durations, and user-defined rules (a pattern with named groups, a render template and a copy template) are planned as further presets on the same detect-render-copy model.
+User-defined rules (a pattern with named groups, a render template and a copy template) are planned on the same detect-render-copy model; ISO 8601 durations such as `PT1H30M` fit there rather than in the durations preset.
+
+## Adding a preset
+
+Write a pure detector under `src/presets/` that returns `ValueMatch[]` (use `matchAtBoundaries` with its own before-character set, and a negative lookahead for the end), add its value to `ValuePreset`, its toggle to `PluginSettings`, its row to `PluginSettingsTab`, its slot in `findValues`'s order, and its key to `DEFAULT_SETTINGS` in `demo-vault/_assets/CodeScriptToolkit/demoSetup.ts`. The demo-vault coverage suite fails until the new setting is documented in `demo-vault/06 Settings.md`. A new guide note's docs-site page exists only after the next pages deploy, and `lint:md` checks the README's links to `mnaoumov.dev`, so link a new guide from the README only once it is live.
 
 ## Releasing
 

@@ -1,13 +1,13 @@
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 
-import type { CopyRawFunction } from '../amounts/amount-elements.ts';
-import type { FindAmountsSettings } from '../amounts/find-amounts.ts';
+import type { FindValuesSettings } from '../values/find-values.ts';
+import type { CopyRawFunction } from '../values/value-elements.ts';
 
+import { findValues } from '../values/find-values.ts';
 import {
-  AmountCssClass,
-  createAmountElement
-} from '../amounts/amount-elements.ts';
-import { findAmounts } from '../amounts/find-amounts.ts';
+  createValueElement,
+  ValueCssClass
+} from '../values/value-elements.ts';
 
 /**
  * The elements whose text is never decorated: code, math, links, tags, the properties block, form controls, and what
@@ -33,17 +33,17 @@ const SKIPPED_SELECTOR = [
   '.math',
   '.metadata-container',
   '.tag',
-  `.${AmountCssClass.Number}`
+  `.${ValueCssClass.Value}`
 ].join(', ');
 
 /**
- * Shows the numbers in a rendered element in their readable form.
+ * Shows the values in a rendered element in their readable form.
  *
  * @param el - The rendered element, such as one section of a Reading view.
- * @param settings - The settings that decide which numbers count.
- * @param copyRaw - Copies a formatted number's raw form.
+ * @param settings - The settings that decide which values count.
+ * @param copyRaw - Copies a formatted value's raw form.
  */
-export function decorateAmounts(el: HTMLElement, settings: FindAmountsSettings, copyRaw: CopyRawFunction): void {
+export function decorateValues(el: HTMLElement, settings: FindValuesSettings, copyRaw: CopyRawFunction): void {
   const doc = el.ownerDocument;
   const textNodes: Text[] = [];
   const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -55,14 +55,14 @@ export function decorateAmounts(el: HTMLElement, settings: FindAmountsSettings, 
 
   for (const textNode of textNodes) {
     const text = textNode.data;
-    const matches = findAmounts(text, settings);
+    const matches = findValues(text, settings);
     if (matches.length === 0) {
       continue;
     }
     const fragment = doc.win.createFragment();
     let offset = 0;
     for (const match of matches) {
-      fragment.append(text.slice(offset, match.from), createAmountElement(doc, text.slice(match.from, match.to), match, copyRaw));
+      fragment.append(text.slice(offset, match.from), createValueElement(doc, text.slice(match.from, match.to), match, copyRaw));
       offset = match.to;
     }
     fragment.append(text.slice(offset));

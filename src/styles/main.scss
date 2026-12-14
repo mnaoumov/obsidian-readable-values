@@ -20,3 +20,15 @@ body {
 
   --icon-size: var(--icon-xs);
 }
+
+/**
+ * A replaced value, such as a date shown in the reader's form, keeps its text as written in the DOM, sized to nothing,
+ * so a selection copy yields it, and draws the reader's form from `data-display`, which a selection never takes.
+ */
+.readable-values-replaced[data-display]::before {
+  content: attr(data-display);
+}
+
+.readable-values-source {
+  font-size: 0;
+}

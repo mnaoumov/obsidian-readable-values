@@ -20,9 +20,9 @@ import {
   vi
 } from 'vitest';
 
-import { AmountCssClass } from './amounts/amount-elements.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { Plugin } from './plugin.ts';
+import { ValueCssClass } from './values/value-elements.ts';
 
 interface PluginWithSettings {
   readonly pluginSettingsComponent: PluginSettingsComponent;
@@ -83,12 +83,12 @@ describe('ReadableValues', () => {
 
   it('groups a raw amount in Reading view', async () => {
     const el = await postProcess('1234567 USD');
-    expect(el.querySelectorAll(`.${AmountCssClass.Group}`)).toHaveLength(2);
+    expect(el.querySelectorAll(`.${ValueCssClass.Group}`)).toHaveLength(2);
   });
 
   it('copies the raw form when the copy button is clicked', async () => {
     const el = await postProcess('1,234.56');
-    el.querySelector<HTMLButtonElement>(`.${AmountCssClass.CopyButton}`)?.click();
+    el.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.click();
     await waitForAllAsyncOperations();
     expect(writeText).toHaveBeenCalledWith('1234.56');
   });
@@ -112,6 +112,6 @@ describe('ReadableValues', () => {
     });
     await waitForAllAsyncOperations();
     const el = await postProcess('1234567 USD');
-    expect(el.querySelector(`.${AmountCssClass.Number}`)).toBeNull();
+    expect(el.querySelector(`.${ValueCssClass.Value}`)).toBeNull();
   });
 });

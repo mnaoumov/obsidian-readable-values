@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Shows numbers with digit grouping and adds a copy-raw button to formatted ones, while the note and every copy keep the raw value.",
+  "description": "Shows numbers, phone numbers, bank account numbers, dates, sizes and durations in a form that is easier to read, while the note and every copy keep the raw value.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "readable-values",
   "isDesktopOnly": false,
