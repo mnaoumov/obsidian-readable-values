@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`Readable Values` shows values in a note in a form that is easier to read, while the note and every copy keep the raw form. Its presets are amounts (numbers), phone numbers, bank details (IBAN and CLABE), dates, sizes and durations.
+`Readable Values` shows values in a note in a form that is easier to read, while the note and every copy keep the raw form. Its presets are amounts (numbers), phone numbers, bank details (IBAN and CLABE), dates, sizes and durations, and the user adds custom rules of their own.
 
 ## Design
 
@@ -10,8 +10,11 @@
 4. **Detection is conservative.** A raw number is grouped only next to an ISO 4217 code (`Intl.supportedValuesOf('currency')`), or with the opt-in long-number setting. A formatted number is read only when its form is certain (both marks, an apostrophe, a no-break or thin space, a plain space with a decimal part, or two or more commas); one separator with no decimal part is read only when the user picks how. A number never starts after a letter, digit or joining character and never ends before one, so ids, versions, dates, times, phone numbers and paths are left alone. Code, math, links, tags, HTML, comments and the properties block are skipped by element (Reading view) or by syntax-tree name (Live Preview).
 5. **No lookbehind in any regular expression.** iOS before 16.4 does not support it, and the community directory's review flags it, so the start boundary is checked by hand in `matchAtBoundaries` (`src/values/value-match.ts`).
 6. **Three ways to show a value, one per `ValueKind`.** `raw`: its own text with a margin before each group (amounts, phone numbers, IBAN and CLABE as one run). `formatted`: its own text and a copy button (amounts with separators, an IBAN in groups). `replaced`: another text in its place (dates, sizes, durations). In Reading view a replaced value keeps its text in a `readable-values-source` span sized to nothing and draws the reader's form from `data-display` with `::before`, which a selection never takes, so a selection copy yields the text as written. In Live Preview it is a replace widget, dropped while the selection touches the value so its text shows for editing; the editor copies document text, so a copy is exact there by construction.
-7. **Presets run in a fixed order and the first match wins** (`src/values/find-values.ts`): dates, phone numbers, bank details, sizes, durations, then amounts last, as the most general rule, so a CLABE is never grouped as a long number. Presets that only add spacing (phone numbers, bank details) are on by default; those that replace the text (dates, sizes, durations) are off, so an update never changes how an existing note reads.
+7. **Custom rules run first, then the presets in a fixed order, and the first match wins** (`src/values/find-values.ts`): the user's rules in list order, then dates, phone numbers, bank details, sizes, durations, then amounts last, as the most general rule, so a CLABE is never grouped as a long number. Presets that only add spacing (phone numbers, bank details) are on by default; those that replace the text (dates, sizes, durations) are off, so an update never changes how an existing note reads.
 8. **Every preset has a real check.** A date must exist (`2026-02-30` does not); a phone number's country code must be on the ITU list (`COUNTRY_CODE_TABLE`, prefix-free); an IBAN must match its country's length and pass mod 97; a CLABE must pass its 3-7-1 weighted check digit. Phone grouping is generic (3-3-4 for `+1`, else threes ending on fours), not `libphonenumber`'s national formats, to keep the bundle small; the copy form is exact either way.
+9. **A visible separator is drawn, never written.** The **Digit group separator** setting (`src/amounts/group-separator.ts`) puts the mark in a `data-separator` attribute on each group span, drawn by `::before`, and a decimal comma in a `readable-values-decimal` span whose `.` stays sized to nothing (Reading view) or is a one-character replace widget (Live Preview). It applies to raw amounts only (`getValueMarks`), so a phone number keeps its gaps. Chosen over a `copy` event hook because a drag, a share or an export bypasses that hook.
+10. **Settings are resolved per note.** `getNoteSettings` (`src/notes/note-settings.ts`) reads the note's context from the metadata cache (`ctx.sourcePath` in Reading view, `editorInfoField` in Live Preview): its `numberLocale` property picks `ambiguousSeparator` from `Intl.NumberFormat(tag).formatToParts`'s group mark, and only the enabled custom rules whose scope takes the note run. `findValues` stays pure. A metadata change redraws the open views only when `getNoteSettingsSignature` changes, so typing a tag redraws nothing unless a rule is scoped by tag.
+11. **Custom rules** (`src/custom-rules/`): `findCustomValues` maps the templates to the kinds: shown as written and copied otherwise is `formatted`; shown otherwise is `replaced`, with a copy button too when the copy form differs from the text; shown and copied as written is skipped. A lookbehind is refused by `compileRulePattern`, and whole words are checked by hand. The `obsidianmd/regex-lookbehind` lint rule flags even a string holding `(?<=`, so the refusal builds that token from parts.
 
 ## Layout
 
@@ -22,6 +25,8 @@
 - `src/values/value-elements.ts`: the DOM for each kind and for the copy button, shared by both views.
 - `src/reading-view/decorate-values.ts`: the Reading view post-processor, walking text nodes outside the skipped elements.
 - `src/live-preview/values-extension.ts`: the Live Preview view plugin. Source mode is left alone.
+- `src/custom-rules/`: `CustomRule`, its scope check and the detector.
+- `src/notes/`: the note context, the `numberLocale` reader and the per-note settings.
 - `src/plugin.ts`: wiring, the clipboard write and its notice, and the refresh of open views on a settings change.
 
 ## Documentation site
@@ -34,7 +39,7 @@ Searched the community directory on 2026-12-07: `Dynamic Text Concealer` hides r
 
 ## Next presets
 
-User-defined rules (a pattern with named groups, a render template and a copy template) are planned on the same detect-render-copy model; ISO 8601 durations such as `PT1H30M` fit there rather than in the durations preset.
+ISO 8601 durations such as `PT1H30M` fit a custom rule rather than the durations preset.
 
 ## Adding a preset
 

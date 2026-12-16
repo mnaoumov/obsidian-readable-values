@@ -17,7 +17,9 @@ const DEFAULT_LONG_NUMBER_MIN_DIGITS = 5;
  */
 const DEFAULT_SETTINGS = {
   ambiguousSeparator: 'skip',
+  customRules: [] as unknown[],
   dateStyle: 'medium',
+  groupSeparator: 'gap',
   longNumberMinDigits: DEFAULT_LONG_NUMBER_MIN_DIGITS,
   shouldGroupBankDetails: true,
   shouldGroupCurrencyAmounts: true,
@@ -30,6 +32,32 @@ const DEFAULT_SETTINGS = {
   shouldShowDurations: false,
   shouldShowSizes: false
 };
+
+/**
+ * A custom rule that shows an order number such as `ORD12345` as `Order #12345` and copies the bare number.
+ */
+const ORDER_NUMBER_RULE = {
+  copyAs: '{id}',
+  isEnabled: true,
+  name: 'Order numbers',
+  pattern: String.raw`ORD(?<id>\d+)`,
+  sampleText: 'Shipped ORD12345 today',
+  scope: 'all-notes',
+  scopeValue: '',
+  shouldIgnoreCase: false,
+  shouldMatchWholeWords: true,
+  showAs: 'Order #{id}'
+};
+
+/**
+ * Adds the order-number rule, replacing every other custom rule.
+ *
+ * Manual equivalent: under **Custom rules**, press **Add rule** and fill in its page with the fields above.
+ */
+export async function addOrderNumberRule(app: App): Promise<void> {
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { customRules: [ORDER_NUMBER_RULE] } });
+  new Notice('The order-number rule is added. It is live -- no reload needed.');
+}
 
 /**
  * Puts every setting back to the value a fresh install starts with.
