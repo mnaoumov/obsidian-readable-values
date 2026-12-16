@@ -19,13 +19,14 @@ import {
 } from '@codemirror/view';
 import { isLivePreview } from '@mnaoumov/obsidian-lib/codemirror/editor-mode-extension';
 
-import type { FindValuesSettings } from '../values/find-values.ts';
+import type { DecorateValuesSettings } from '../reading-view/decorate-values.ts';
 import type { CopyRawFunction } from '../values/value-elements.ts';
 import type {
   ValueKind,
   ValueMatch
 } from '../values/value-match.ts';
 
+import { getValueMarks } from '../amounts/group-separator.ts';
 import { findValues } from '../values/find-values.ts';
 import {
   createCopyButton,
@@ -43,15 +44,15 @@ export interface CreateValuesExtensionParams {
   readonly copyRaw: CopyRawFunction;
 
   /**
-   * Reads the current settings.
+   * Reads the settings that apply to the note an editor shows, such as its own number locale and custom rules.
    */
-  readonly getSettings: () => ValuesExtensionSettings;
+  readonly getSettings: (state: EditorState) => ValuesExtensionSettings;
 }
 
 /**
  * The settings the Live Preview extension reads.
  */
-export interface ValuesExtensionSettings extends FindValuesSettings {
+export interface ValuesExtensionSettings extends DecorateValuesSettings {
   readonly shouldRenderInLivePreview: boolean;
 }
 
@@ -87,22 +88,43 @@ class CopyButtonWidget extends WidgetType {
 }
 
 /**
- * Shows a replaced value's readable form in place of its text. The editor copies the document text, so a copy that
- * spans the widget still yields the text as written.
+ * Draws a visible separator's decimal mark in place of a raw amount's decimal point. The editor copies the document
+ * text, so a copy still yields the point.
  */
-class ReplacedWidget extends WidgetType {
-  public constructor(private readonly match: ValueMatch) {
+class DecimalWidget extends WidgetType {
+  public constructor(private readonly decimal: string) {
     super();
   }
 
   public override eq(other: WidgetType): boolean {
-    return other instanceof ReplacedWidget && other.match.display === this.match.display && other.match.raw === this.match.raw;
+    return other instanceof DecimalWidget && other.decimal === this.decimal;
+  }
+
+  public toDOM(view: EditorView): HTMLElement {
+    const el = view.dom.ownerDocument.win.createSpan();
+    el.classList.add(ValueCssClass.Decimal);
+    el.append(this.decimal);
+    return el;
+  }
+}
+
+/**
+ * Shows a replaced value's readable form in place of its text. The editor copies the document text, so a copy that
+ * spans the widget still yields the text as written.
+ */
+class ReplacedWidget extends WidgetType {
+  public constructor(private readonly match: ValueMatch, private readonly text: string) {
+    super();
+  }
+
+  public override eq(other: WidgetType): boolean {
+    return other instanceof ReplacedWidget && other.match.display === this.match.display && other.text === this.text;
   }
 
   public toDOM(view: EditorView): HTMLElement {
     const el = view.dom.ownerDocument.win.createSpan();
     el.classList.add(ValueCssClass.Value, ValueCssClass.Replaced, getPresetCssClass(this.match));
-    el.title = this.match.raw;
+    el.title = this.text;
     el.append(this.match.display);
     return el;
   }
@@ -118,6 +140,10 @@ class ReplacedWidget extends WidgetType {
  */
 export function createValuesExtension(params: CreateValuesExtensionParams): Extension {
   const groupMark = Decoration.mark({ class: ValueCssClass.Group });
+
+  function createCopyButtonDecoration(raw: string, range: TextRange): Range<Decoration> {
+    return Decoration.widget({ side: 1, widget: new CopyButtonWidget(raw, params.copyRaw) }).range(range.to);
+  }
 
   class ValuesPluginValue implements PluginValue {
     public decorations: DecorationSet;
@@ -140,8 +166,8 @@ export function createValuesExtension(params: CreateValuesExtensionParams): Exte
     }
 
     private buildDecorations(view: EditorView): DecorationSet {
-      const settings = params.getSettings();
       const state = view.state;
+      const settings = params.getSettings(state);
       if (!settings.shouldRenderInLivePreview || !isLivePreview(state)) {
         return Decoration.none;
       }
@@ -151,16 +177,29 @@ export function createValuesExtension(params: CreateValuesExtensionParams): Exte
       type DecoratorsByKind = Readonly<Record<ValueKind, (match: ValueMatch, range: TextRange) => void>>;
       const decoratorsByKind: DecoratorsByKind = {
         formatted: (match, range) => {
-          ranges.push(Decoration.widget({ side: 1, widget: new CopyButtonWidget(match.raw, params.copyRaw) }).range(range.to));
+          ranges.push(createCopyButtonDecoration(match.raw, range));
         },
         raw: (match, range) => {
+          const marks = getValueMarks(match, settings.groupSeparator);
+          const mark = marks
+            ? Decoration.mark({ attributes: { 'data-separator': marks.group }, class: ValueCssClass.Group })
+            : groupMark;
           for (const group of match.groups) {
-            ranges.push(groupMark.range(range.from + group.from, range.from + group.to));
+            ranges.push(mark.range(range.from + group.from, range.from + group.to));
           }
+          if (!marks || marks.decimal === '.' || match.decimalOffset === undefined) {
+            return;
+          }
+          const decimalFrom = range.from + match.decimalOffset;
+          ranges.push(Decoration.replace({ widget: new DecimalWidget(marks.decimal) }).range(decimalFrom, decimalFrom + 1));
         },
         replaced: (match, range) => {
+          const text = state.sliceDoc(range.from, range.to);
           if (!isTouchedBySelection(state, range)) {
-            ranges.push(Decoration.replace({ widget: new ReplacedWidget(match) }).range(range.from, range.to));
+            ranges.push(Decoration.replace({ widget: new ReplacedWidget(match, text) }).range(range.from, range.to));
+          }
+          if (match.raw !== text) {
+            ranges.push(createCopyButtonDecoration(match.raw, range));
           }
         }
       };

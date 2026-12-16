@@ -11,10 +11,10 @@ Shows numbers, phone numbers, bank account numbers, dates, sizes and durations i
 <!-- markdownlint-enable MD033 -->
 
 - Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`, and numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
-- Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and copy as written.
-- Optionally, dates such as `2026-12-05` read in your own format, and sizes and durations such as `1536000000 B` and `5400 s` in larger units, while every copy keeps the text as written.
-- Code, ids, versions, links and properties are left alone.
-- The note itself is never changed, in Reading view or Live Preview.
+- Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and optionally dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` read in your own format, while every copy keeps the text as written.
+- Custom rules make your own values readable: a regular expression, the form a match is shown in and the form its copy button copies, for all notes or only those in a folder, with a tag or with a property.
+- A note's `numberLocale` property, such as `numberLocale: de`, reads a number like `1.234` the way that language does, and an optional visible separator draws `5,539,000` while every copy keeps `5539000`.
+- Code, ids, versions, links and properties are left alone, and the note itself is never changed, in Reading view or Live Preview.
 
 ## Quick start
 

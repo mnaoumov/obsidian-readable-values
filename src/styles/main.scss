@@ -32,3 +32,19 @@ body {
 .readable-values-source {
   font-size: 0;
 }
+
+/**
+ * A visible separator is drawn by CSS from `data-separator` and `data-decimal`, which a selection never takes, so a
+ * selection copy still yields the raw digits. The decimal point stays in the DOM, sized to nothing.
+ */
+.readable-values-group[data-separator] {
+  margin-inline-start: 0;
+}
+
+.readable-values-group[data-separator]::before {
+  content: attr(data-separator);
+}
+
+.readable-values-decimal[data-decimal]::before {
+  content: attr(data-decimal);
+}

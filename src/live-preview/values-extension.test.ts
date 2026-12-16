@@ -19,6 +19,8 @@ import {
 
 import type { ValuesExtensionSettings } from './values-extension.ts';
 
+import { GroupSeparator } from '../amounts/group-separator.ts';
+import { createCustomRule } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
 import { ValueCssClass } from '../values/value-elements.ts';
 import {
@@ -161,6 +163,32 @@ describe('createValuesExtension', () => {
     const valueEl = view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`);
     view.dispatch({ changes: { from: 12, insert: 'y' } });
     expect(view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`)).toBe(valueEl);
+  });
+
+  it('draws a visible separator on the groups and in place of the decimal point', () => {
+    const view = createView('USD 1234567.89', { settings: { ...SETTINGS, groupSeparator: GroupSeparator.Space } });
+    expect([...view.contentDOM.querySelectorAll<HTMLElement>(`.${ValueCssClass.Group}`)].map((el) => el.dataset['separator'])).toEqual(['\u{202F}', '\u{202F}']);
+    expect(view.contentDOM.querySelector(`.${ValueCssClass.Decimal}`)?.textContent).toBe(',');
+    expect(view.state.doc.toString()).toBe('USD 1234567.89');
+  });
+
+  it('treats an equal decimal mark as the same widget', () => {
+    const view = createView('USD 1234.5 x', { settings: { ...SETTINGS, groupSeparator: GroupSeparator.Dot } });
+    const decimalEl = view.contentDOM.querySelector(`.${ValueCssClass.Decimal}`);
+    view.dispatch({ changes: { from: 12, insert: 'y' } });
+    expect(view.contentDOM.querySelector(`.${ValueCssClass.Decimal}`)).toBe(decimalEl);
+  });
+
+  it('adds a copy button after a custom value copied in another form, and keeps it while the value is edited', () => {
+    const copyRaw = vi.fn();
+    const rule = createCustomRule({ copyAs: 'ORD-{1}', pattern: String.raw`ord(\d+)`, showAs: 'Order {1}' });
+    const view = createView('See ord42', { copyRaw, selection: 0, settings: { ...SETTINGS, customRules: [rule] } });
+    expect(replacedTexts(view)).toEqual(['Order 42']);
+    expect(view.contentDOM.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`)?.title).toBe('ord42');
+    view.dispatch({ selection: { anchor: 6 } });
+    expect(replacedTexts(view)).toEqual([]);
+    view.contentDOM.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.click();
+    expect(copyRaw).toHaveBeenCalledWith('ORD-42');
   });
 
   it('treats an equal copy button as the same widget', () => {

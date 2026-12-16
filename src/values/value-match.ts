@@ -1,9 +1,11 @@
 /**
- * The built-in kinds of value. `findValues` runs them in a fixed order, and when two overlap the earlier one wins.
+ * The kinds of value: the user's own rules and the built-in presets. `findValues` runs them in a fixed order, and when
+ * two overlap the earlier one wins.
  */
 export enum ValuePreset {
   Amount = 'amount',
   BankDetails = 'bank-details',
+  Custom = 'custom',
   Date = 'date',
   Duration = 'duration',
   PhoneNumber = 'phone-number',
@@ -58,6 +60,12 @@ export type ValueKind = 'formatted' | 'raw' | 'replaced';
  * A value found in a text, with what the reader sees and what a copy yields.
  */
 export interface ValueMatch {
+  /**
+   * The offset of a raw amount's decimal point, relative to {@link from}, which a visible separator draws in the
+   * locale's form. Left out when the value has none.
+   */
+  readonly decimalOffset?: number;
+
   /**
    * The text the reader sees: for a `replaced` value its readable form, such as `Dec 5, 2026`, and for the other kinds
    * the text as written.

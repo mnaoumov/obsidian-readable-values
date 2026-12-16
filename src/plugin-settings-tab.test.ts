@@ -54,6 +54,7 @@ describe('PluginSettingsTab', () => {
       'longNumberMinDigits',
       'shouldShowCopyButton',
       'ambiguousSeparator',
+      'groupSeparator',
       'shouldGroupPhoneNumbers',
       'shouldGroupBankDetails',
       'shouldShowDates',

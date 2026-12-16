@@ -117,6 +117,7 @@ export function findAmounts(text: string, settings: FindAmountsSettings): ValueM
       continue;
     }
     addIfFree(matches, {
+      ...(decimalIndex !== -1 && { decimalOffset: decimalIndex }),
       display: digits,
       from,
       groups: getGroups(integerStart, integerEnd),

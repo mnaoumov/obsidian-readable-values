@@ -1,3 +1,6 @@
+import type { StateField } from '@codemirror/state';
+import type { MarkdownFileInfo } from 'obsidian';
+
 import { dispatchToAllMarkdownEditorViews } from '@mnaoumov/obsidian-lib/codemirror/markdown-editor-views';
 import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
@@ -9,16 +12,28 @@ import { rerenderPreviews } from '@mnaoumov/obsidian-lib/markdown-view';
 import { PluginBase } from '@mnaoumov/obsidian-lib/plugin/plugin';
 import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-event-source';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { editorInfoField } from 'obsidian';
 
-import type { PluginSettings } from './plugin-settings.ts';
+import type { ValuesExtensionSettings } from './live-preview/values-extension.ts';
+import type { NoteContext } from './notes/note-context.ts';
 
 import {
   createValuesExtension,
   refreshValuesEffect
 } from './live-preview/values-extension.ts';
+import { getNoteContext } from './notes/note-context.ts';
+import {
+  getNoteSettings,
+  getNoteSettingsSignature
+} from './notes/note-settings.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
 import { decorateValues } from './reading-view/decorate-values.ts';
+
+// Obsidian's typings name `@codemirror/state` through another resolution mode than this package does, so the field is
+// cast to this package's own `StateField`.
+const EDITOR_INFO_FIELD = castTo<StateField<MarkdownFileInfo>>(editorInfoField);
 
 export class Plugin extends PluginBase {
   protected override async onloadImpl(): Promise<void> {
@@ -40,22 +55,47 @@ export class Plugin extends PluginBase {
       })
     );
 
-    function getSettings(): PluginSettings {
-      return pluginSettingsComponent.settings;
-    }
+    // The signature of each note's settings when its values were last drawn, so a change to its properties or tags
+    // redraws the open views only when it changes how they read.
+    const noteSignatures = new Map<string, string>();
+    const getSettings = (path: null | string): ValuesExtensionSettings => {
+      const settings = pluginSettingsComponent.settings;
+      let note: NoteContext | null = null;
+      if (path !== null) {
+        note = getNoteContext(this.app, path);
+        noteSignatures.set(path, getNoteSettingsSignature(settings, note));
+      }
+      return getNoteSettings(settings, note);
+    };
+
+    this.registerEvent(this.app.metadataCache.on('changed', (file) => {
+      const signature = noteSignatures.get(file.path);
+      if (signature === undefined) {
+        return;
+      }
+      const newSignature = getNoteSettingsSignature(pluginSettingsComponent.settings, getNoteContext(this.app, file.path));
+      if (newSignature === signature) {
+        return;
+      }
+
+      noteSignatures.set(file.path, newSignature);
+      this.refreshViews();
+    }));
 
     const copyRaw = this.copyRawSafely.bind(this);
 
     new PluginMarkdownPostProcessorRegistrar(this).registerMarkdownPostProcessor({
-      postProcessor: (el) => {
-        const settings = getSettings();
-        if (settings.shouldRenderInReadingView) {
-          decorateValues(el, settings, copyRaw);
+      postProcessor: (el, context) => {
+        if (pluginSettingsComponent.settings.shouldRenderInReadingView) {
+          decorateValues(el, getSettings(context.sourcePath), copyRaw);
         }
       }
     });
 
-    new PluginEditorExtensionRegistrar(this).registerEditorExtension(createValuesExtension({ copyRaw, getSettings }));
+    new PluginEditorExtensionRegistrar(this).registerEditorExtension(createValuesExtension({
+      copyRaw,
+      getSettings: (state) => getSettings(state.field(EDITOR_INFO_FIELD, false)?.file?.path ?? null)
+    }));
 
     for (const eventName of ['loadSettings', 'saveSettings'] as const) {
       const eventRef = pluginSettingsComponent.on(eventName, () => {

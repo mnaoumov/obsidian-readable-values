@@ -6,19 +6,26 @@ import {
   vi
 } from 'vitest';
 
-import type { FindValuesSettings } from '../values/find-values.ts';
 import type { CopyRawFunction } from '../values/value-elements.ts';
+import type { DecorateValuesSettings } from './decorate-values.ts';
 
+import { GroupSeparator } from '../amounts/group-separator.ts';
+import { createCustomRule } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
 import { ValueCssClass } from '../values/value-elements.ts';
 import { decorateValues } from './decorate-values.ts';
 
-const SETTINGS: FindValuesSettings = Object.assign(new PluginSettings(), { locale: 'en-US', shouldShowDates: true });
+const SETTINGS: DecorateValuesSettings = Object.assign(new PluginSettings(), { locale: 'en-US', shouldShowDates: true });
 
-function renderParagraph(text: string, copyRaw: CopyRawFunction = vi.fn()): HTMLElement {
+interface RenderParagraphOptions {
+  readonly copyRaw?: CopyRawFunction;
+  readonly settings?: Partial<DecorateValuesSettings>;
+}
+
+function renderParagraph(text: string, options: RenderParagraphOptions = {}): HTMLElement {
   const el = document.body.createDiv();
   el.createEl('p', { text });
-  decorateValues(el, SETTINGS, copyRaw);
+  decorateValues(el, { ...SETTINGS, ...options.settings }, options.copyRaw ?? vi.fn());
   return el;
 }
 
@@ -33,7 +40,7 @@ describe('decorateValues', () => {
 
   it('adds a copy button with no text after a formatted number', () => {
     const copyRaw = vi.fn();
-    const el = renderParagraph('Total 1,234.56 and 2,000.5', copyRaw);
+    const el = renderParagraph('Total 1,234.56 and 2,000.5', { copyRaw });
     const buttons = el.querySelectorAll<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`);
     expect(buttons).toHaveLength(2);
     expect(el.textContent).toBe('Total 1,234.56 and 2,000.5');
@@ -73,6 +80,36 @@ describe('decorateValues', () => {
     const el = renderParagraph('IBAN DE89 3704 0044 0532 0130 00');
     expect(el.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.dataset['raw']).toBe('DE89370400440532013000');
     expect(el.querySelector(`.${ValueCssClass.Formatted}`)?.classList.contains('readable-values-bank-details')).toBe(true);
+  });
+
+  it('draws a visible separator from data attributes and keeps the raw digits as text', () => {
+    const el = renderParagraph('USD 1234567.89', { settings: { groupSeparator: GroupSeparator.Dot } });
+    expect([...el.querySelectorAll<HTMLElement>(`.${ValueCssClass.Group}`)].map((groupEl) => groupEl.dataset['separator'])).toEqual(['.', '.']);
+    const decimalEl = el.querySelector<HTMLElement>(`.${ValueCssClass.Decimal}`);
+    expect(decimalEl?.dataset['decimal']).toBe(',');
+    expect(decimalEl?.querySelector(`.${ValueCssClass.Source}`)?.textContent).toBe('.');
+    expect(el.textContent).toBe('USD 1234567.89');
+  });
+
+  it('keeps the decimal point as it is when the separator ends the integer part with a dot', () => {
+    const el = renderParagraph('USD 1234.5', { settings: { groupSeparator: GroupSeparator.Comma } });
+    expect(el.querySelector<HTMLElement>(`.${ValueCssClass.Group}`)?.dataset['separator']).toBe(',');
+    expect(el.querySelector(`.${ValueCssClass.Decimal}`)).toBeNull();
+  });
+
+  it('draws no mark on the groups of a value other than an amount', () => {
+    const el = renderParagraph('Call +12025550123', { settings: { groupSeparator: GroupSeparator.Comma } });
+    expect([...el.querySelectorAll<HTMLElement>(`.${ValueCssClass.Group}`)].some((groupEl) => groupEl.dataset['separator'] !== undefined)).toBe(false);
+  });
+
+  it('adds a copy button to a custom value shown and copied in other forms than its text', () => {
+    const copyRaw = vi.fn();
+    const rule = createCustomRule({ copyAs: 'ORD-{id}', pattern: String.raw`#(?<id>\d+)`, shouldMatchWholeWords: false, showAs: 'Order {id}' });
+    const el = renderParagraph('See #42.', { copyRaw, settings: { customRules: [rule] } });
+    const valueEl = el.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`);
+    expect(valueEl?.dataset['display']).toBe('Order 42');
+    valueEl?.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.click();
+    expect(copyRaw).toHaveBeenCalledWith('ORD-42');
   });
 
   it('leaves text with no number untouched', () => {

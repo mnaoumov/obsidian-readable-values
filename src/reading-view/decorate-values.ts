@@ -1,8 +1,10 @@
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 
+import type { GroupSeparator } from '../amounts/group-separator.ts';
 import type { FindValuesSettings } from '../values/find-values.ts';
 import type { CopyRawFunction } from '../values/value-elements.ts';
 
+import { getValueMarks } from '../amounts/group-separator.ts';
 import { findValues } from '../values/find-values.ts';
 import {
   createValueElement,
@@ -37,13 +39,20 @@ const SKIPPED_SELECTOR = [
 ].join(', ');
 
 /**
+ * The settings that decide which values are found and how they are drawn.
+ */
+export interface DecorateValuesSettings extends FindValuesSettings {
+  readonly groupSeparator: GroupSeparator;
+}
+
+/**
  * Shows the values in a rendered element in their readable form.
  *
  * @param el - The rendered element, such as one section of a Reading view.
  * @param settings - The settings that decide which values count.
  * @param copyRaw - Copies a formatted value's raw form.
  */
-export function decorateValues(el: HTMLElement, settings: FindValuesSettings, copyRaw: CopyRawFunction): void {
+export function decorateValues(el: HTMLElement, settings: DecorateValuesSettings, copyRaw: CopyRawFunction): void {
   const doc = el.ownerDocument;
   const textNodes: Text[] = [];
   const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -62,7 +71,7 @@ export function decorateValues(el: HTMLElement, settings: FindValuesSettings, co
     const fragment = doc.win.createFragment();
     let offset = 0;
     for (const match of matches) {
-      fragment.append(text.slice(offset, match.from), createValueElement(doc, text.slice(match.from, match.to), match, copyRaw));
+      fragment.append(text.slice(offset, match.from), createValueElement(doc, text.slice(match.from, match.to), match, copyRaw, getValueMarks(match, settings.groupSeparator)));
       offset = match.to;
     }
     fragment.append(text.slice(offset));

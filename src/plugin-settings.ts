@@ -1,4 +1,7 @@
+import type { CustomRule } from './custom-rules/custom-rule.ts';
+
 import { AmbiguousSeparator } from './amounts/ambiguous-separator.ts';
+import { GroupSeparator } from './amounts/group-separator.ts';
 import { DateStyle } from './presets/find-dates.ts';
 
 const DEFAULT_LONG_NUMBER_MIN_DIGITS = 5;
@@ -10,9 +13,20 @@ export class PluginSettings {
   public ambiguousSeparator: AmbiguousSeparator = AmbiguousSeparator.Skip;
 
   /**
+   * The user's own rules, in the order they run, before every preset.
+   */
+  public customRules: CustomRule[] = [];
+
+  /**
    * How long the reader's form of a date is, when {@link shouldShowDates} is on.
    */
   public dateStyle: DateStyle = DateStyle.Medium;
+
+  /**
+   * How the digit groups of a raw amount are set apart: a gap with no character, or a visible mark that a copy never
+   * carries.
+   */
+  public groupSeparator: GroupSeparator = GroupSeparator.Gap;
 
   /**
    * The fewest integer digits a number with no currency code needs before it is grouped, when

@@ -31,6 +31,7 @@ describe('findAmounts', () => {
     it('groups a number preceded by a currency code, decimals included', () => {
       const [match] = findAmounts('USD 1234567.89', DEFAULTS);
       expect(match).toEqual({
+        decimalOffset: 7,
         display: '1234567.89',
         from: 4,
         groups: [{ from: 1, to: 4 }, { from: 4, to: 7 }],

@@ -1,12 +1,23 @@
 import type {
+  Extension,
+  StateField
+} from '@codemirror/state';
+import type {
+  MarkdownFileInfo,
   MarkdownPostProcessorContext,
   PluginManifest
 } from 'obsidian';
 
+import { EditorState } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
-import { Plugin as ObsidianPlugin } from 'obsidian';
+import {
+  editorInfoField,
+  editorLivePreviewField,
+  Plugin as ObsidianPlugin
+} from 'obsidian';
 import {
   App,
   Plugin as PluginHost
@@ -26,6 +37,7 @@ import { ValueCssClass } from './values/value-elements.ts';
 
 interface PluginWithSettings {
   readonly pluginSettingsComponent: PluginSettingsComponent;
+  readonly refreshViews: () => void;
 }
 
 describe('ReadableValues', () => {
@@ -56,13 +68,28 @@ describe('ReadableValues', () => {
     await plugin.onload();
   }
 
-  async function postProcess(text: string): Promise<HTMLElement> {
+  async function postProcess(text: string, sourcePath = 'Note.md'): Promise<HTMLElement> {
     const el = document.body.createDiv();
     el.createEl('p', { text });
     for (const postProcessor of PluginHost.fromOriginalType2__(plugin).markdownPostProcessors__) {
-      await postProcessor(el, castTo<MarkdownPostProcessorContext>({}));
+      await postProcessor(el, castTo<MarkdownPostProcessorContext>({ sourcePath }));
     }
     return el;
+  }
+
+  function renderEditor(path: null | string): EditorView {
+    const view = new EditorView({
+      parent: document.body,
+      state: EditorState.create({
+        doc: 'Paid 1,234',
+        extensions: [
+          castTo<StateField<boolean>>(editorLivePreviewField).init(() => true),
+          ...(path === null ? [] : [castTo<StateField<MarkdownFileInfo>>(editorInfoField).init(() => castTo<MarkdownFileInfo>({ file: plugin.app.vault.getFileByPath(path) }))]),
+          castTo<Extension[]>(PluginHost.fromOriginalType2__(plugin).editorExtensions__)
+        ]
+      })
+    });
+    return view;
   }
 
   function getSettingsComponent(): PluginSettingsComponent {
@@ -104,6 +131,44 @@ describe('ReadableValues', () => {
     other.unload();
     await waitForAllAsyncOperations();
     expect(offrefSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads single-separator numbers the way the note\'s numberLocale property does', async () => {
+    await plugin.app.vault.create('German.md', '---\nnumberLocale: de\n---\n');
+    const el = await postProcess('Paid 1.234', 'German.md');
+    expect(el.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.dataset['raw']).toBe('1234');
+    const plainEl = await postProcess('Paid 1.234');
+    expect(plainEl.querySelector(`.${ValueCssClass.CopyButton}`)).toBeNull();
+  });
+
+  it('reads the note an editor shows, and no note when the editor shows none', async () => {
+    await plugin.app.vault.create('Swiss.md', '---\nnumberLocale: en-US\n---\n');
+    const noteView = renderEditor('Swiss.md');
+    expect(noteView.contentDOM.querySelector(`.${ValueCssClass.CopyButton}`)).not.toBeNull();
+    const looseView = renderEditor(null);
+    expect(looseView.contentDOM.querySelector(`.${ValueCssClass.CopyButton}`)).toBeNull();
+    noteView.destroy();
+    looseView.destroy();
+  });
+
+  it('redraws the views when a drawn note\'s locale changes, and only then', async () => {
+    const refreshViews = vi.spyOn(castTo<PluginWithSettings>(plugin), 'refreshViews');
+    const file = await plugin.app.vault.create('Changing.md', '---\nnumberLocale: de\n---\n');
+    await plugin.app.vault.create('Untracked.md', 'x');
+    await postProcess('1.234', 'Changing.md');
+    refreshViews.mockClear();
+
+    await plugin.app.vault.modify(file, '---\nnumberLocale: de\n---\nMore text\n');
+    const untracked = plugin.app.vault.getFileByPath('Untracked.md');
+    if (untracked) {
+      await plugin.app.vault.modify(untracked, 'y');
+    }
+    expect(refreshViews).not.toHaveBeenCalled();
+
+    await plugin.app.vault.modify(file, '---\nnumberLocale: en\n---\n');
+    await vi.waitFor(() => {
+      expect(refreshViews).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('leaves Reading view alone when that setting is off, and refreshes the views on the change', async () => {
