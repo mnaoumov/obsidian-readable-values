@@ -1,3 +1,7 @@
+import type { ValueMatch } from '../values/value-match.ts';
+
+import { ValuePreset } from '../values/value-match.ts';
+
 /**
  * How the digit groups of a raw amount are set apart.
  */
@@ -44,10 +48,10 @@ export interface SeparatorMarks {
 }
 
 const SEPARATOR_MARKS: Readonly<Record<Exclude<GroupSeparator, GroupSeparator.Gap>, SeparatorMarks>> = {
-  [GroupSeparator.Apostrophe]: { decimal: '.', group: '\u2019' },
+  [GroupSeparator.Apostrophe]: { decimal: '.', group: '\u{2019}' },
   [GroupSeparator.Comma]: { decimal: '.', group: ',' },
   [GroupSeparator.Dot]: { decimal: ',', group: '.' },
-  [GroupSeparator.Space]: { decimal: ',', group: '\u202F' }
+  [GroupSeparator.Space]: { decimal: ',', group: '\u{202F}' }
 };
 
 /**
@@ -58,4 +62,16 @@ const SEPARATOR_MARKS: Readonly<Record<Exclude<GroupSeparator, GroupSeparator.Ga
  */
 export function getSeparatorMarks(groupSeparator: GroupSeparator): null | SeparatorMarks {
   return groupSeparator === GroupSeparator.Gap ? null : SEPARATOR_MARKS[groupSeparator];
+}
+
+/**
+ * The marks a value is drawn with: those of the separator for a raw amount, and none for any other value, whose
+ * groups are always set apart by a gap.
+ *
+ * @param match - The value.
+ * @param groupSeparator - The separator.
+ * @returns The marks, or `null` when the value is drawn with gaps.
+ */
+export function getValueMarks(match: ValueMatch, groupSeparator: GroupSeparator): null | SeparatorMarks {
+  return match.kind === 'raw' && match.preset === ValuePreset.Amount ? getSeparatorMarks(groupSeparator) : null;
 }
