@@ -47,6 +47,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        gitHubRepo: 'mnaoumov/obsidian-readable-values',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
