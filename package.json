@@ -47,7 +47,8 @@
     "@codemirror/view": "$@codemirror/view",
     "typescript": "$typescript",
     "@puppeteer/browsers": "^3.2.1",
-    "deepmerge-ts": "^8.0.2"
+    "deepmerge-ts": "^8.0.2",
+    "css-what": "^8.1.0"
   },
   "resolutions": {
     "@codemirror/state": "6.7.6",
