@@ -10,7 +10,7 @@
     "@commitlint/cli - `.husky/commit-msg` runs it as the `commitlint` binary.",
     "cspell - run as a CLI by `scripts/spellcheck.ts`, configured by `cspell.json`.",
     "czg - run as a CLI by `scripts/commit.ts`.",
-    "dprint - run as a CLI by the format scripts, configured by `dprint.json`.",
+    "dprint - run as a CLI by the format scripts, configured by `dprint.json`; held at exactly 0.66.3 for GHSA-fxr8-mv7q-6p94 (see pinned-versions.json).",
     "husky - run as a CLI by `scripts/prepare.ts`; the hooks in `.husky/` are its output.",
     "linkinator - run as a CLI by the `lint:md` scripts.",
     "markdownlint-cli2 - run as a CLI by the `lint:md` scripts, configured by `.markdownlint-cli2.mjs`.",

@@ -1,5 +1,9 @@
 import type { ValueMatch } from '../values/value-match.ts';
 
+import {
+  NARROW_NO_BREAK_SPACE,
+  RIGHT_SINGLE_QUOTATION_MARK
+} from '../values/characters.ts';
 import { ValuePreset } from '../values/value-match.ts';
 
 /**
@@ -48,10 +52,10 @@ export interface SeparatorMarks {
 }
 
 const SEPARATOR_MARKS: Readonly<Record<Exclude<GroupSeparator, GroupSeparator.Gap>, SeparatorMarks>> = {
-  [GroupSeparator.Apostrophe]: { decimal: '.', group: '\u{2019}' },
+  [GroupSeparator.Apostrophe]: { decimal: '.', group: RIGHT_SINGLE_QUOTATION_MARK },
   [GroupSeparator.Comma]: { decimal: '.', group: ',' },
   [GroupSeparator.Dot]: { decimal: ',', group: '.' },
-  [GroupSeparator.Space]: { decimal: ',', group: '\u{202F}' }
+  [GroupSeparator.Space]: { decimal: ',', group: NARROW_NO_BREAK_SPACE }
 };
 
 /**

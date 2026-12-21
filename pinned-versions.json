@@ -69,12 +69,40 @@
       "expect": "^0.16.0",
       "manualCheck": "When micromark-extension-math's range admits a patched katex (>= 0.18.2) on its own, delete this override and this entry."
     },
-    "minimatch": {
+    "eslint-plugin-n": {
       "section": "overrides",
-      "why": "Nested under eslint-plugin-n only (overrides['eslint-plugin-n'].minimatch). Clears GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (minimatch 7.0.0 - 11.0.7) in the copy eslint-plugin-obsidianmd -> @microsoft/eslint-plugin-sdl -> eslint-plugin-n 17.10.3 declares as ^9.0.5. eslint-plugin-n calls only new Minimatch(...).match(), which minimatch 11 keeps. Scoped rather than global because eslint-plugin-import, eslint-plugin-react and readdir-glob still call minimatch 3 and 5 as a default-export function, which 11 drops, and those majors are not in the advisory range.",
+      "why": "The override keyed eslint-plugin-n, which nests minimatch under it (overrides[\"eslint-plugin-n\"].minimatch); the entry carries the key package.json has, so the sweep can find it. Clears GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (minimatch 7.0.0 - 11.0.7) in the copy eslint-plugin-obsidianmd -> @microsoft/eslint-plugin-sdl -> eslint-plugin-n 17.10.3 declares as ^9.0.5. eslint-plugin-n calls only new Minimatch(...).match(), which minimatch 11 keeps. Scoped rather than global because eslint-plugin-import, eslint-plugin-react and readdir-glob still call minimatch 3 and 5 as a default-export function, which 11 drops, and those majors are not in the advisory range.",
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/eslint-plugin-obsidianmd/node_modules/eslint-plugin-n/package.json','utf8')).dependencies.minimatch)\"",
       "expect": "^9.0.5",
       "manualCheck": "Remove the override when eslint-plugin-obsidianmd reaches an eslint-plugin-n that declares minimatch >=11.0.8 (17.21.2 or later) and npm audit stays clean without it; then rerun npm run lint."
+    },
+    "@mnaoumov/obsidian-lib": {
+      "section": "devDependencies",
+      "why": "Held at ~13.2.0 rather than a caret, so update-npm-deps.ps1 does not float it to 14: @mnaoumov/obsidian-dev-toolkit (16.2.0, its latest on 2026-12-20) peer-requires obsidian-lib up to ^13.0.0, and npm refuses the tree with lib 14 in it. This plugin uses nothing that 14 adds or renames.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
+      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
+      "manualCheck": "When obsidian-dev-toolkit peer-accepts ^14.0.0, put the range back to a caret, let the sweep float it, and delete this entry."
+    },
+    "obsidian-integration-testing": {
+      "section": "devDependencies",
+      "why": "Held at ~18.4.0 rather than a caret, so update-npm-deps.ps1 does not float it to 19: obsidian-lib 13.2.0, held above, peer-requires obsidian-integration-testing ^18.1.0, and npm refuses 19 beside it.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-lib/package.json','utf8')).peerDependencies['obsidian-integration-testing'])\"",
+      "expect": "^18.1.0",
+      "manualCheck": "Lift together with the obsidian-lib hold: obsidian-lib 14 admits obsidian-integration-testing 19."
+    },
+    "dprint": {
+      "section": "devDependencies",
+      "why": "Clears GHSA-fxr8-mv7q-6p94 (malware in @dprint/darwin-x64 0.67.1, critical, published 2026-12-21, no patched version). dprint 0.67.1 pins every platform binary at 0.67.1 and is the newest release, so the only way out is back to 0.66.3, whose binaries the advisory does not name. @mnaoumov/typescript-dev-toolkit 15.3.0 declares dprint ^0.67.1, so this exact devDependency, with the \"$dprint\" override, goes below its range; as an override alone npm nests it under the toolkit and npx dprint no longer finds it. Dev tooling only, never shipped.",
+      "check": "npm view dprint version",
+      "expect": "0.67.1",
+      "manualCheck": "Delete the override and this entry once a dprint release after 0.67.1 is out and npm audit is clean on it, or once typescript-dev-toolkit holds dprint itself."
+    },
+    "sass-embedded": {
+      "section": "devDependencies",
+      "why": "Held at ~1.109.0 rather than a caret, so update-npm-deps.ps1 does not float it to 2: vite 8 (reached through astro, vitest and @mnaoumov/obsidian-dev-toolkit) declares the optional peer sass-embedded ^1.70.0, and with 2.2.0 at the root npm refuses to resolve the tree again (2026-12-20). Other plugins by the same author carry the same hold.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/vite/package.json','utf8')).peerDependencies['sass-embedded'])\"",
+      "expect": "^1.70.0",
+      "manualCheck": "When vite peer range admits sass-embedded 2, put the range back to a caret, let the sweep float it, and delete this entry."
     }
   }
 }
