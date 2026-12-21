@@ -28,6 +28,7 @@ import {
 } from './custom-rules/find-custom-values.ts';
 import { NUMBER_LOCALE_PROPERTY } from './notes/number-locale.ts';
 import { DateStyle } from './presets/find-dates.ts';
+import { NARROW_NO_BREAK_SPACE } from './values/characters.ts';
 
 const MIN_LONG_NUMBER_DIGITS = 4;
 
@@ -222,7 +223,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
               [GroupSeparator.Comma]: 'Comma: 1,234.56',
               [GroupSeparator.Dot]: 'Dot: 1.234,56',
               [GroupSeparator.Apostrophe]: 'Apostrophe: 1’234.56',
-              [GroupSeparator.Space]: 'Narrow space: 1\u{202F}234,56'
+              [GroupSeparator.Space]: `Narrow space: 1${NARROW_NO_BREAK_SPACE}234,56`
             });
             /* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
             this.bind({ propertyName: 'groupSeparator', valueComponent: dropdown });

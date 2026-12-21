@@ -22,6 +22,7 @@ import type { ValuesExtensionSettings } from './values-extension.ts';
 import { GroupSeparator } from '../amounts/group-separator.ts';
 import { createCustomRule } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
+import { NARROW_NO_BREAK_SPACE } from '../values/characters.ts';
 import { ValueCssClass } from '../values/value-elements.ts';
 import {
   createValuesExtension,
@@ -167,7 +168,7 @@ describe('createValuesExtension', () => {
 
   it('draws a visible separator on the groups and in place of the decimal point', () => {
     const view = createView('USD 1234567.89', { settings: { ...SETTINGS, groupSeparator: GroupSeparator.Space } });
-    expect([...view.contentDOM.querySelectorAll<HTMLElement>(`.${ValueCssClass.Group}`)].map((el) => el.dataset['separator'])).toEqual(['\u{202F}', '\u{202F}']);
+    expect([...view.contentDOM.querySelectorAll<HTMLElement>(`.${ValueCssClass.Group}`)].map((el) => el.dataset['separator'])).toEqual([NARROW_NO_BREAK_SPACE, NARROW_NO_BREAK_SPACE]);
     expect(view.contentDOM.querySelector(`.${ValueCssClass.Decimal}`)?.textContent).toBe(',');
     expect(view.state.doc.toString()).toBe('USD 1234567.89');
   });

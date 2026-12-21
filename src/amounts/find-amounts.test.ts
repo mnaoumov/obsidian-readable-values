@@ -6,6 +6,12 @@ import {
 
 import type { FindAmountsSettings } from './find-amounts.ts';
 
+import {
+  NARROW_NO_BREAK_SPACE,
+  NO_BREAK_SPACE,
+  RIGHT_SINGLE_QUOTATION_MARK,
+  THIN_SPACE
+} from '../values/characters.ts';
 import { AmbiguousSeparator } from './ambiguous-separator.ts';
 import { findAmounts } from './find-amounts.ts';
 
@@ -49,7 +55,7 @@ describe('findAmounts', () => {
     });
 
     it('accepts a no-break space before the code', () => {
-      expect(rawForms('1234\u{A0}UAH')).toEqual(['raw:1234=1234']);
+      expect(rawForms(`1234${NO_BREAK_SPACE}UAH`)).toEqual(['raw:1234=1234']);
     });
 
     it('leaves alone a number next to three letters that are not a currency', () => {
@@ -95,10 +101,10 @@ describe('findAmounts', () => {
       ['1,234.56', '1234.56'],
       ['1.234,56', '1234.56'],
       ['1\'234.56', '1234.56'],
-      ['1\u{2019}234', '1234'],
-      ['1\u{A0}234,56', '1234.56'],
-      ['1\u{202F}234', '1234'],
-      ['1\u{2009}234.5', '1234.5'],
+      [`1${RIGHT_SINGLE_QUOTATION_MARK}234`, '1234'],
+      [`1${NO_BREAK_SPACE}234,56`, '1234.56'],
+      [`1${NARROW_NO_BREAK_SPACE}234`, '1234'],
+      [`1${THIN_SPACE}234.5`, '1234.5'],
       ['1 234,56', '1234.56'],
       ['12 345 678.9', '12345678.9'],
       ['1,234,567', '1234567'],
