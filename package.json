@@ -15,6 +15,7 @@
     "capture:films": "jiti scripts/capture-films.ts",
     "capture:screenshots": "jiti scripts/capture-screenshots.ts",
     "check": "jiti scripts/check.ts",
+    "check:dependencies": "jiti scripts/check-dependencies.ts",
     "commit": "jiti scripts/commit.ts",
     "dev": "jiti scripts/dev.ts",
     "docs:build": "jiti scripts/docs-build.ts",
@@ -48,7 +49,13 @@
     "typescript": "$typescript",
     "@puppeteer/browsers": "^3.2.1",
     "deepmerge-ts": "^8.0.2",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "eslint": "$eslint",
+    "glob": "^15.0.3",
+    "katex": "^0.19.1",
+    "eslint-plugin-n": {
+      "minimatch": "^11.0.12"
+    }
   },
   "resolutions": {
     "@codemirror/state": "6.7.6",
@@ -96,5 +103,12 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "dprint": false,
+    "edgedriver": false,
+    "esbuild": false,
+    "geckodriver": false
   }
 }
