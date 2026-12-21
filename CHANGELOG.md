@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 1.1.0
+
+### New
+
+- Phone numbers: a number written as `+` and its digits with no spaces, such as `+525512345678`, shows its country code apart and the rest in groups. Only a country code on the ITU list counts. On by default.
+- Bank account numbers: an IBAN or a Mexican CLABE written as one run shows in groups of four, when its check digits are right, so a mistyped number stays as written. On by default.
+- Dates, sizes and durations: an ISO date such as `2026-12-05` can show the way your system writes dates, a size in bytes in the largest binary unit it reaches, and a duration in seconds or milliseconds in days, hours, minutes and seconds. A copy still gives the value as written. Each is off by default, so an existing note reads as before.
+- Custom rules: make a value of your own readable, such as an order number or a ticket id, with a regular expression, the form a match is shown in and the form its copy button copies. A rule can be limited to some notes.
+- A note's `numberLocale` property, such as `de` or `en-US`, decides how a number with one separator and no decimal part is read in that note.
+- **Digit group separator** draws a comma, a dot, an apostrophe or a narrow space between the digit groups of an amount. The mark is drawn, never written, so a copy still carries the raw digits.
+- The update notice links straight to this changelog.
+
 ## 1.0.0
 
 The first release.
