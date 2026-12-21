@@ -1,6 +1,6 @@
 # Readable Values
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-readable-values)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![GitHub downloads](https://img.shields.io/github/downloads/mnaoumov/obsidian-readable-values/total)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-readable-values?label=Obsidian)](https://github.com/mnaoumov/obsidian-readable-values/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-readable-values/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-readable-values/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-readable-values)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-readable-values)](https://github.com/mnaoumov/obsidian-readable-values/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27readable-values%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/readable-values) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-readable-values?label=Obsidian)](https://github.com/mnaoumov/obsidian-readable-values/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-readable-values/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-readable-values/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-readable-values)
 
 Shows numbers, phone numbers, bank account numbers, dates, sizes and durations in a form that is easier to read, while the note and every copy keep the raw value.
 
@@ -18,7 +18,7 @@ Shows numbers, phone numbers, bank account numbers, dates, sizes and durations i
 
 ## Quick start
 
-1. The plugin is not available in [the official Community Plugins repository](https://community.obsidian.md) yet: install it with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/readable-values) and enable it.
 2. Open a note holding an amount with a currency code, such as `5539000 MXN`: its digits show in groups of three.
 
 The documentation is an interactive demo vault, with buttons that switch each setting for real. You can open it by:
