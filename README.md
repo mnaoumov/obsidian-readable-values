@@ -31,7 +31,7 @@ The documentation is an interactive demo vault, with buttons that switch each se
 
 ### Raw amounts
 
-A number with no thousands separator is the form calculators, spreadsheets and scripts read, so `Readable Values` keeps it in the note and shows it in digit groups. The groups are spacing rather than an inserted character, so a selection copy, a drag or an export still carries the raw digits. A number next to an ISO 4217 currency code is grouped by default, and **Group long numbers** groups any long number.
+A number with no thousands separator is the form calculators, spreadsheets and scripts read, so `Readable Values` keeps it in the note and shows it in digit groups. The groups are spacing rather than an inserted character, so a selection copy, a drag or an export still carries the raw digits, even where **Digit group separator** draws a comma between the groups. A number next to an ISO 4217 currency code is grouped by default, and **Group long numbers** groups any long number.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -39,7 +39,7 @@ A number with no thousands separator is the form calculators, spreadsheets and s
 
 <!-- markdownlint-enable MD033 -->
 
-More: [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/)
+More: [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/) and [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/)
 
 ### Formatted numbers
 
@@ -53,9 +53,21 @@ Text you did not write, such as a web clipping or a bank statement, carries numb
 
 More: [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/)
 
+### Phone numbers, bank details, dates, sizes and durations
+
+Phone numbers such as `+12025550123` and IBANs or CLABEs such as `DE89370400440532013000` show in groups by default, and only a real country code or right check digits count, so a mistyped IBAN stays as written. Turned on, dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` show in your date format and in larger units. Either way, a copy gives the value as written.
+
+More: [Phone numbers and bank details](https://mnaoumov.dev/obsidian-readable-values/guides/phone-numbers-and-bank-details/) and [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/)
+
+### Custom rules
+
+A rule of your own makes a value such as an order number readable: a regular expression, the form a match is shown in, such as `Order #12345` for `ORD12345`, and the form its copy button copies. A rule applies to every note, or only to the notes in a folder, with a tag or with a property. Rules run before the presets, so a rule wins over a preset that would read the same text.
+
+More: [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom-rules/)
+
 ### What is left alone
 
-Code, ids, version numbers, times, paths, links, tags and note properties never change, whatever the settings, and a date or a phone number is never read as an amount. A number with one separator and no decimal part, such as `1,234`, is read only when you say how.
+Code, ids, version numbers, times, paths, links, tags and note properties never change, whatever the settings, and a date or a phone number is never read as an amount. A number with one separator and no decimal part, such as `1,234`, is read only when you say how, in the settings or with a note's `numberLocale` property, such as `numberLocale: de`.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -63,7 +75,7 @@ Code, ids, version numbers, times, paths, links, tags and note properties never 
 
 <!-- markdownlint-enable MD033 -->
 
-More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/)
+More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/) and [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/)
 
 ## Documentation
 
@@ -71,7 +83,11 @@ More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/
 - [Raw amounts](https://mnaoumov.dev/obsidian-readable-values/guides/raw-amounts/): which raw numbers are grouped, and the long-number setting.
 - [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/): the forms that get a copy button, and single separators.
 - [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/): everything that never changes.
+- [Phone numbers and bank details](https://mnaoumov.dev/obsidian-readable-values/guides/phone-numbers-and-bank-details/): phone grouping by country code, and the IBAN and CLABE checks.
+- [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/): the opt-in presets that show a value in another form.
 - [Settings](https://mnaoumov.dev/obsidian-readable-values/guides/settings/): every setting and its default.
+- [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom-rules/): your own patterns, their show and copy forms, and their scope.
+- [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/): the `numberLocale` property and the visible digit group separator.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `readable-values`) are hidden by default.
 - [Contributing](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CONTRIBUTING.md): setup, and `npm run check` to reproduce the Community directory scanner's findings locally.
 - [Beta versions](https://github.com/mnaoumov/obsidian-readable-values/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
