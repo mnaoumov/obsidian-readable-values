@@ -89,6 +89,7 @@ More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/
 - [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom-rules/): your own patterns, their show and copy forms, and their scope.
 - [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/): the `numberLocale` property and the visible digit group separator.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `readable-values`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CHANGELOG.md): what changed in each release.
 - [Contributing](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CONTRIBUTING.md): setup, and `npm run check` to reproduce the Community directory scanner's findings locally.
 - [Beta versions](https://github.com/mnaoumov/obsidian-readable-values/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-readable-values).
 
