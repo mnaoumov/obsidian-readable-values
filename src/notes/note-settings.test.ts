@@ -17,7 +17,7 @@ import {
   getNoteSettingsSignature
 } from './note-settings.ts';
 
-const NOTE: NoteContext = { frontmatter: { numberLocale: 'de', status: 'open' }, path: 'Work/Plan.md', tags: ['#billing'] };
+const NOTE: NoteContext = { frontmatter: { readableValues: { numberLocale: 'de' }, status: 'open' }, path: 'Work/Plan.md', tags: ['#billing'] };
 
 function createSettings(): PluginSettings {
   return Object.assign(new PluginSettings(), {
@@ -39,7 +39,7 @@ describe('getNoteSettings', () => {
 
   it('falls back to the global setting outside a note, or for a locale nobody knows', () => {
     expect(getNoteSettings(createSettings(), null).ambiguousSeparator).toBe(AmbiguousSeparator.Skip);
-    expect(getNoteSettings(createSettings(), { ...NOTE, frontmatter: { numberLocale: 'xx' } }).ambiguousSeparator).toBe(AmbiguousSeparator.Skip);
+    expect(getNoteSettings(createSettings(), { ...NOTE, frontmatter: { readableValues: { numberLocale: 'xx' } } }).ambiguousSeparator).toBe(AmbiguousSeparator.Skip);
   });
 });
 
@@ -47,7 +47,7 @@ describe('getNoteSettingsSignature', () => {
   it('changes with the note\'s locale only, while no rule is scoped by property or tag', () => {
     const settings = createSettings();
     const signature = getNoteSettingsSignature(settings, NOTE);
-    expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: { numberLocale: 'de' }, tags: [] })).toBe(signature);
+    expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: { readableValues: { numberLocale: 'de' } }, tags: [] })).toBe(signature);
     expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: undefined })).not.toBe(signature);
   });
 
@@ -58,7 +58,7 @@ describe('getNoteSettingsSignature', () => {
       createCustomRule({ scope: RuleScope.Tag, scopeValue: 'billing' })
     );
     const signature = getNoteSettingsSignature(settings, NOTE);
-    expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: { numberLocale: 'de' } })).not.toBe(signature);
+    expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: { readableValues: { numberLocale: 'de' } } })).not.toBe(signature);
     expect(getNoteSettingsSignature(settings, { ...NOTE, tags: [] })).not.toBe(signature);
     expect(getNoteSettingsSignature(settings, { ...NOTE, frontmatter: undefined })).toBe('[null,null,["#billing"]]');
   });

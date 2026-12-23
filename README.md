@@ -13,7 +13,7 @@ Shows numbers, phone numbers, bank account numbers, dates, sizes and durations i
 - Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`, and numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
 - Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and optionally dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` read in your own format, while every copy keeps the text as written.
 - Custom rules make your own values readable: a regular expression, the form a match is shown in and the form its copy button copies, for all notes or only those in a folder, with a tag or with a property.
-- A note's `numberLocale` property, such as `numberLocale: de`, reads a number like `1.234` the way that language does, and an optional visible separator draws `5,539,000` while every copy keeps `5539000`.
+- A note's `readableValues.numberLocale` property, such as `readableValues: { numberLocale: de }`, reads a number like `1.234` the way that language does, and an optional visible separator draws `5,539,000` while every copy keeps `5539000`.
 - Code, ids, versions, links and properties are left alone, and the note itself is never changed, in Reading view or Live Preview.
 
 ## Quick start
@@ -67,7 +67,7 @@ More: [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom
 
 ### What is left alone
 
-Code, ids, version numbers, times, paths, links, tags and note properties never change, whatever the settings, and a date or a phone number is never read as an amount. A number with one separator and no decimal part, such as `1,234`, is read only when you say how, in the settings or with a note's `numberLocale` property, such as `numberLocale: de`.
+Code, ids, version numbers, times, paths, links, tags and note properties never change, whatever the settings, and a date or a phone number is never read as an amount. A number with one separator and no decimal part, such as `1,234`, is read only when you say how, in the settings or with a note's `readableValues.numberLocale` property, such as `readableValues: { numberLocale: de }`.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -87,7 +87,7 @@ More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/
 - [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/): the opt-in presets that show a value in another form.
 - [Settings](https://mnaoumov.dev/obsidian-readable-values/guides/settings/): every setting and its default.
 - [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom-rules/): your own patterns, their show and copy forms, and their scope.
-- [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/): the `numberLocale` property and the visible digit group separator.
+- [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/): the `readableValues.numberLocale` property and the visible digit group separator.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `readable-values`) are hidden by default.
 - [Changelog](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CHANGELOG.md): what changed in each release.
 - [Contributing](https://github.com/mnaoumov/obsidian-readable-values/blob/HEAD/CONTRIBUTING.md): setup, and `npm run check` to reproduce the Community directory scanner's findings locally.

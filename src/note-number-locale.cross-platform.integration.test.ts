@@ -12,10 +12,10 @@ import {
 // Isolation: `npx vitest run --project integration-tests:desktop src/note-number-locale.cross-platform.integration.test.ts`.
 
 const NOTE_PATH = 'rv/German.md';
-const NOTE_CONTENT = '---\nnumberLocale: de\n---\n\nThe rent is 1.250 a month.\n';
+const NOTE_CONTENT = '---\nreadableValues:\n  numberLocale: de\n---\n\nThe rent is 1.250 a month.\n';
 const POLL_TIMEOUT_IN_MILLISECONDS = 60_000;
 
-describe('a note\'s numberLocale property', () => {
+describe('a note\'s readableValues.numberLocale property', () => {
   it('reads a single-separator number the way the note\'s language does, and redraws when the property changes', async () => {
     const vaultPath = getTemporaryVault().path;
 
@@ -53,7 +53,7 @@ describe('a note\'s numberLocale property', () => {
           throw new Error('No note.');
         }
         await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-          frontmatter['numberLocale'] = 'fr';
+          frontmatter['readableValues'] = { numberLocale: 'fr' };
         });
       },
       input: { notePath: NOTE_PATH },

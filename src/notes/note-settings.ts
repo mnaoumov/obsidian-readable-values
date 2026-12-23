@@ -7,11 +7,11 @@ import {
 } from '../custom-rules/custom-rule.ts';
 import {
   getLocaleAmbiguousSeparator,
-  NUMBER_LOCALE_PROPERTY
+  getNoteNumberLocale
 } from './number-locale.ts';
 
 /**
- * The settings that apply to one note: the note's own `numberLocale` picks how a number with one separator is read,
+ * The settings that apply to one note: the note's own `readableValues.numberLocale` picks how a number with one separator is read,
  * and only the enabled custom rules whose scope takes the note run.
  *
  * @param settings - The plugin settings, which apply to every note.
@@ -21,7 +21,7 @@ import {
 export function getNoteSettings(settings: ValuesExtensionSettings, note: NoteContext | null): ValuesExtensionSettings {
   return {
     ...settings,
-    ambiguousSeparator: getLocaleAmbiguousSeparator(note?.frontmatter?.[NUMBER_LOCALE_PROPERTY]) ?? settings.ambiguousSeparator,
+    ambiguousSeparator: getLocaleAmbiguousSeparator(getNoteNumberLocale(note?.frontmatter)) ?? settings.ambiguousSeparator,
     customRules: settings.customRules.filter((rule) => rule.isEnabled && isRuleInScope(rule, note))
   };
 }
@@ -37,7 +37,7 @@ export function getNoteSettings(settings: ValuesExtensionSettings, note: NoteCon
 export function getNoteSettingsSignature(settings: ValuesExtensionSettings, note: NoteContext): string {
   const scopes = new Set(settings.customRules.filter((rule) => rule.isEnabled).map((rule) => rule.scope));
   return JSON.stringify([
-    note.frontmatter?.[NUMBER_LOCALE_PROPERTY] ?? null,
+    getNoteNumberLocale(note.frontmatter),
     scopes.has(RuleScope.Property) ? note.frontmatter ?? null : null,
     scopes.has(RuleScope.Tag) ? note.tags : null
   ]);
