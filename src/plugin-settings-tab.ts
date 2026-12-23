@@ -31,9 +31,22 @@ import {
   NUMBER_LOCALE_KEY
 } from './notes/number-locale.ts';
 import { DateStyle } from './presets/find-dates.ts';
+import { RelativeDateForm } from './presets/relative-date.ts';
 import { NARROW_NO_BREAK_SPACE } from './values/characters.ts';
 
 const MIN_LONG_NUMBER_DIGITS = 4;
+const MIN_RELATIVE_DATE_DAYS = 1;
+
+/* eslint-disable perfectionist/sort-objects -- The options are listed in the order a user reads them. */
+const SCOPE_OPTIONS = {
+  [RuleScope.AllNotes]: 'All notes',
+  [RuleScope.Folder]: 'Notes in a folder',
+  [RuleScope.Tag]: 'Notes with a tag',
+  [RuleScope.Property]: 'Notes with a property'
+};
+/* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
+
+const SCOPE_VALUE_DESCRIPTION = 'The folder (and its subfolders), the tag (and the tags nested under it), or the property, as name or name=value.';
 
 /**
  * Parameters for {@link PluginSettingsTab.bindRuleProperty}.
@@ -152,7 +165,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             text.inputEl.type = 'number';
             text.inputEl.min = String(MIN_LONG_NUMBER_DIGITS);
             this.bind({
-              componentToPluginSettingsValueConverter: parseDigitCount,
+              componentToPluginSettingsValueConverter: (value) => parseWholeNumber(value, MIN_LONG_NUMBER_DIGITS),
               pluginSettingsToComponentValueConverter: String,
               propertyName: 'longNumberMinDigits',
               valueComponent: text
@@ -293,6 +306,65 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
+          f.appendText('Show how far a date written as ');
+          appendCodeBlock(f, '2026-12-05');
+          f.appendText(' is from today, such as ');
+          appendCodeBlock(f, '2 days ago');
+          f.appendText('. It follows the current day, a print or a PDF export keeps the date alone, and a copy still gives the date as written.');
+        }),
+        name: 'Relative dates',
+        render: (setting) => {
+          setting.addDropdown((dropdown) => {
+            /* eslint-disable perfectionist/sort-objects -- The options are listed in the order a user reads them. */
+            dropdown.addOptions({
+              [RelativeDateForm.Off]: 'Off',
+              [RelativeDateForm.AfterDate]: 'After the date',
+              [RelativeDateForm.InPlaceOfDate]: 'In place of the date',
+              [RelativeDateForm.Tooltip]: 'In the tooltip only'
+            });
+            /* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
+            this.bind({ propertyName: 'relativeDateForm', valueComponent: dropdown });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: 'The most days a date may be from today, before or after, to show how far it is. Past it, only the date shows.',
+        name: 'Relative date limit',
+        render: (setting) => {
+          setting.addText((text) => {
+            text.inputEl.type = 'number';
+            text.inputEl.min = String(MIN_RELATIVE_DATE_DAYS);
+            this.bind({
+              componentToPluginSettingsValueConverter: (value) => parseWholeNumber(value, MIN_RELATIVE_DATE_DAYS),
+              pluginSettingsToComponentValueConverter: String,
+              propertyName: 'relativeDateMaxDays',
+              valueComponent: text
+            });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: 'Which notes show relative dates.',
+        name: 'Relative date scope',
+        render: (setting) => {
+          setting.addDropdown((dropdown) => {
+            dropdown.addOptions(SCOPE_OPTIONS);
+            this.bind({ propertyName: 'relativeDateScope', valueComponent: dropdown });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: SCOPE_VALUE_DESCRIPTION,
+        name: 'Relative date scope value',
+        render: (setting) => {
+          setting.addText((text) => {
+            this.bind({ propertyName: 'relativeDateScopeValue', valueComponent: text });
+          });
+        },
+        visible: () => this.pluginSettingsComponent.settingsState.inputValues.relativeDateScope !== RuleScope.AllNotes
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
           f.appendText('Show a size in bytes, such as ');
           appendCodeBlock(f, '1536000000 B');
           f.appendText(', in the largest binary unit it reaches, ');
@@ -428,20 +500,13 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           name: 'Scope',
           render: (setting) => {
             setting.addDropdown((dropdown) => {
-              /* eslint-disable perfectionist/sort-objects -- The options are listed in the order a user reads them. */
-              dropdown.addOptions({
-                [RuleScope.AllNotes]: 'All notes',
-                [RuleScope.Folder]: 'Notes in a folder',
-                [RuleScope.Tag]: 'Notes with a tag',
-                [RuleScope.Property]: 'Notes with a property'
-              });
-              /* eslint-enable perfectionist/sort-objects -- Back to sorted objects. */
+              dropdown.addOptions(SCOPE_OPTIONS);
               this.bindRuleProperty({ index, rulePropertyName: 'scope', valueComponent: castTo<ValueComponentWithChangeTracking<RuleScope>>(dropdown) });
             });
           }
         }),
         this.settingEx({
-          desc: 'The folder (and its subfolders), the tag (and the tags nested under it), or the property, as name or name=value.',
+          desc: SCOPE_VALUE_DESCRIPTION,
           name: 'Scope value',
           render: createTextRenderer('scopeValue', 'Projects'),
           visible: () => getRule(this.getRules(), index).scope !== RuleScope.AllNotes
@@ -550,11 +615,11 @@ function getRule(rules: readonly CustomRule[], index: number): CustomRule {
   return rule;
 }
 
-function parseDigitCount(value: string): number | ValidationMessageHolder {
+function parseWholeNumber(value: string, min: number): number | ValidationMessageHolder {
   const count = Number(value.trim());
-  return value.trim() !== '' && Number.isSafeInteger(count) && count >= MIN_LONG_NUMBER_DIGITS
+  return value.trim() !== '' && Number.isSafeInteger(count) && count >= min
     ? count
-    : { validationMessage: `Enter a whole number, ${String(MIN_LONG_NUMBER_DIGITS)} or more.` };
+    : { validationMessage: `Enter a whole number, ${String(min)} or more.` };
 }
 
 /**

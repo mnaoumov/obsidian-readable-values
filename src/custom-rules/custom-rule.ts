@@ -1,7 +1,7 @@
 import type { NoteContext } from '../notes/note-context.ts';
 
 /**
- * Which notes a custom rule applies to.
+ * Which notes a custom rule, or the relative form of dates, applies to.
  */
 export enum RuleScope {
   /**
@@ -23,6 +23,21 @@ export enum RuleScope {
    * The notes that have a tag, or one nested under it.
    */
   Tag = 'tag'
+}
+
+/**
+ * A choice of notes, such as the ones a custom rule applies to.
+ */
+export interface NoteScope {
+  /**
+   * Which notes are chosen.
+   */
+  readonly scope: RuleScope;
+
+  /**
+   * The folder, the tag, or the property (`name` or `name=value`) that {@link scope} names.
+   */
+  readonly scopeValue: string;
 }
 
 /**
@@ -92,25 +107,25 @@ export function createCustomRule(overrides: Partial<CustomRule> = {}): CustomRul
 }
 
 /**
- * Whether a rule applies to a note.
+ * Whether a scope takes a note.
  *
- * @param rule - The rule.
- * @param note - The note, or `null` when the value is in no known note, where only a rule for all notes applies.
- * @returns Whether the rule applies.
+ * @param noteScope - The scope, such as a custom rule.
+ * @param note - The note, or `null` when the value is in no known note, which only the scope of all notes takes.
+ * @returns Whether the scope takes the note.
  */
-export function isRuleInScope(rule: CustomRule, note: NoteContext | null): boolean {
-  if (rule.scope === RuleScope.AllNotes) {
+export function isNoteInScope(noteScope: NoteScope, note: NoteContext | null): boolean {
+  if (noteScope.scope === RuleScope.AllNotes) {
     return true;
   }
   if (!note) {
     return false;
   }
-  const scopeValue = rule.scopeValue.trim();
-  if (rule.scope === RuleScope.Folder) {
+  const scopeValue = noteScope.scopeValue.trim();
+  if (noteScope.scope === RuleScope.Folder) {
     const folder = scopeValue.replaceAll(/^\/+|\/+$/gu, '');
     return folder === '' || note.path.startsWith(`${folder}/`);
   }
-  if (rule.scope === RuleScope.Property) {
+  if (noteScope.scope === RuleScope.Property) {
     return hasProperty(note, scopeValue);
   }
   const tag = scopeValue.replace(/^#/u, '').toLowerCase();

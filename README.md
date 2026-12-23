@@ -11,7 +11,7 @@ Shows numbers, phone numbers, bank account numbers, dates, sizes and durations i
 <!-- markdownlint-enable MD033 -->
 
 - Raw amounts such as `5539000 MXN` read in digit groups, while every copy keeps `5539000`, and numbers already written with separators, such as `1,234.56`, get a button that copies `1234.56`.
-- Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and optionally dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` read in your own format, while every copy keeps the text as written.
+- Phone numbers such as `+12025550123` and bank account numbers such as `DE89370400440532013000` read in groups, and optionally dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` read in your own format, or a date relative to today, as in `2026-12-20 (2 days ago)`, while every copy keeps the text as written.
 - Custom rules make your own values readable: a regular expression, the form a match is shown in and the form its copy button copies, for all notes or only those in a folder, with a tag or with a property.
 - A note's `readableValues.numberLocale` property, such as `readableValues: { numberLocale: de }`, reads a number like `1.234` the way that language does, and an optional visible separator draws `5,539,000` while every copy keeps `5539000`.
 - Code, ids, versions, links and properties are left alone, and the note itself is never changed, in Reading view or Live Preview.
@@ -55,7 +55,7 @@ More: [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/f
 
 ### Phone numbers, bank details, dates, sizes and durations
 
-Phone numbers such as `+12025550123` and IBANs or CLABEs such as `DE89370400440532013000` show in groups by default, and only a real country code or right check digits count, so a mistyped IBAN stays as written. Turned on, dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` show in your date format and in larger units. Either way, a copy gives the value as written.
+Phone numbers such as `+12025550123` and IBANs or CLABEs such as `DE89370400440532013000` show in groups by default, and only a real country code or right check digits count, so a mistyped IBAN stays as written. Turned on, dates, sizes and durations such as `2026-12-05`, `1536000000 B` and `5400 s` show in your date format and in larger units, and a date can say how far off it is, as in `2026-12-20 (2 days ago)`. Either way, a copy gives the value as written.
 
 More: [Phone numbers and bank details](https://mnaoumov.dev/obsidian-readable-values/guides/phone-numbers-and-bank-details/) and [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/)
 
@@ -84,7 +84,7 @@ More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/
 - [Formatted numbers](https://mnaoumov.dev/obsidian-readable-values/guides/formatted-numbers/): the forms that get a copy button, and single separators.
 - [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/what-is-left-alone/): everything that never changes.
 - [Phone numbers and bank details](https://mnaoumov.dev/obsidian-readable-values/guides/phone-numbers-and-bank-details/): phone grouping by country code, and the IBAN and CLABE checks.
-- [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/): the opt-in presets that show a value in another form.
+- [Dates, sizes and durations](https://mnaoumov.dev/obsidian-readable-values/guides/dates-sizes-and-durations/): the opt-in presets that show a value in another form, and relative dates.
 - [Settings](https://mnaoumov.dev/obsidian-readable-values/guides/settings/): every setting and its default.
 - [Custom rules](https://mnaoumov.dev/obsidian-readable-values/guides/custom-rules/): your own patterns, their show and copy forms, and their scope.
 - [Note locale and separators](https://mnaoumov.dev/obsidian-readable-values/guides/note-locale-and-separators/): the `readableValues.numberLocale` property and the visible digit group separator.
@@ -100,7 +100,8 @@ More: [What is left alone](https://mnaoumov.dev/obsidian-readable-values/guides/
 | Plugin | Features | How `Readable Values` differs |
 | --- | --- | --- |
 | [Dynamic Text Concealer](https://community.obsidian.md/plugins/dynamic-text-concealer) | Hides the capture groups of your own regular expressions in Live Preview and Reading view | Different goal: shows numbers in another form instead of hiding text; keeps a raw copy form |
-| [Human Readable Dates](https://community.obsidian.md/plugins/human-readable-dates) | Shows dates in a set format as relative labels in Live Preview | Same idea for numbers: the note keeps the raw value, the reader sees a readable one |
+| [Human Readable Dates](https://community.obsidian.md/plugins/human-readable-dates) | Shows dates in one format you choose as relative labels, inside links and with times too | Reads ISO dates only, with no times; can keep the date beside the relative form, leaves a PDF export with the date, and covers numbers too |
+| [Relative Dates](https://community.obsidian.md/plugins/relative-dates) | Shows dates written after a prefix, such as `@ 2026-12-05`, in task lists as relative, color-coded elements | Needs no prefix and works outside tasks; no colors, and no link to the daily note |
 | [Secret Mask](https://community.obsidian.md/plugins/secret-mask) | Masks the middle of values in prefixed code spans; copying yields the full value | Same render-versus-copy split, for masking; works only on opt-in code spans |
 
 Last searched for similar plugins on 2026-12-07.

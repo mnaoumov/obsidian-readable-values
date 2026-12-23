@@ -33,7 +33,7 @@ Every button in this vault also states its **manual equivalent**, so you learn t
 | [02 Formatted numbers](<./02 Formatted numbers.md>) | The copy button on numbers already written with separators. |
 | [03 What is left alone](<./03 What is left alone.md>) | Code, ids, versions, dates and links, which never change. |
 | [04 Phone numbers and bank details](<./04 Phone numbers and bank details.md>) | Phone numbers, IBANs and CLABEs shown in groups. |
-| [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>) | Dates in your format, and sizes and durations in larger units. |
+| [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>) | Dates in your format or relative to today, and sizes and durations in larger units. |
 | [06 Settings](<./06 Settings.md>) | Every setting, by the key it is stored under in `data.json`. |
 | [07 Custom rules](<./07 Custom rules.md>) | Your own values: a pattern, the form it is shown in and the form it is copied as. |
 | [08 Note locale and separators](<./08 Note locale and separators.md>) | A note's own number locale, and a visible digit separator that no copy carries. |

@@ -2,9 +2,12 @@ import type { CustomRule } from './custom-rules/custom-rule.ts';
 
 import { AmbiguousSeparator } from './amounts/ambiguous-separator.ts';
 import { GroupSeparator } from './amounts/group-separator.ts';
+import { RuleScope } from './custom-rules/custom-rule.ts';
 import { DateStyle } from './presets/find-dates.ts';
+import { RelativeDateForm } from './presets/relative-date.ts';
 
 const DEFAULT_LONG_NUMBER_MIN_DIGITS = 5;
+const DEFAULT_RELATIVE_DATE_MAX_DAYS = 365;
 
 export class PluginSettings {
   /**
@@ -33,6 +36,26 @@ export class PluginSettings {
    * {@link shouldGroupLongNumbers} is on.
    */
   public longNumberMinDigits = DEFAULT_LONG_NUMBER_MIN_DIGITS;
+
+  /**
+   * Where the distance of an ISO 8601 date from today, such as `2 days ago`, is shown.
+   */
+  public relativeDateForm: RelativeDateForm = RelativeDateForm.Off;
+
+  /**
+   * The most days a date may be from today for its distance to be shown. Past it, only the date shows.
+   */
+  public relativeDateMaxDays = DEFAULT_RELATIVE_DATE_MAX_DAYS;
+
+  /**
+   * Which notes show a date's distance from today.
+   */
+  public relativeDateScope: RuleScope = RuleScope.AllNotes;
+
+  /**
+   * The folder, the tag, or the property (`name` or `name=value`) that {@link relativeDateScope} names.
+   */
+  public relativeDateScopeValue = '';
 
   /**
    * Whether an IBAN or a CLABE written as one run, such as `DE89370400440532013000`, is shown in groups of four, and

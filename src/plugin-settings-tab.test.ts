@@ -59,16 +59,23 @@ describe('PluginSettingsTab', () => {
       'shouldGroupBankDetails',
       'shouldShowDates',
       'dateStyle',
+      'relativeDateForm',
+      'relativeDateMaxDays',
+      'relativeDateScope',
+      'relativeDateScopeValue',
       'shouldShowSizes',
       'shouldShowDurations'
     ]);
   });
 
-  it('accepts a whole number of digits from 4 up, and explains anything else', () => {
+  it.each([
+    { min: 4, propertyName: 'longNumberMinDigits' },
+    { min: 1, propertyName: 'relativeDateMaxDays' }
+  ])('accepts a whole number from $min up for $propertyName, and explains anything else', ({ min, propertyName }) => {
     const tab = createTab();
     let converter: ((value: string) => unknown) | undefined;
     tab.bind = (params: BindParams): unknown => {
-      if (params.propertyName === 'longNumberMinDigits') {
+      if (params.propertyName === propertyName) {
         converter = params.componentToPluginSettingsValueConverter;
       }
       return params.valueComponent;
@@ -79,8 +86,9 @@ describe('PluginSettingsTab', () => {
       }
     }
     expect(converter?.(' 6 ')).toBe(6);
-    expect(converter?.('3')).toEqual({ validationMessage: 'Enter a whole number, 4 or more.' });
-    expect(converter?.('')).toEqual({ validationMessage: 'Enter a whole number, 4 or more.' });
+    const validationMessage = `Enter a whole number, ${String(min)} or more.`;
+    expect(converter?.(String(min - 1))).toEqual({ validationMessage });
+    expect(converter?.('')).toEqual({ validationMessage });
   });
 });
 

@@ -12,6 +12,7 @@ import {
   findDurations,
   findSizes
 } from '../presets/find-sizes-and-durations.ts';
+import { RelativeDateForm } from '../presets/relative-date.ts';
 import { addIfFree } from './value-match.ts';
 
 /**
@@ -30,11 +31,26 @@ export interface FindValuesSettings extends FindAmountsSettings {
    */
   readonly locale?: string;
 
+  /**
+   * Where a date's distance from today is shown, whether or not {@link shouldShowDates} is on.
+   */
+  readonly relativeDateForm: RelativeDateForm;
+
+  /**
+   * The most days a date may be from today for its distance to be shown.
+   */
+  readonly relativeDateMaxDays: number;
+
   readonly shouldGroupBankDetails: boolean;
   readonly shouldGroupPhoneNumbers: boolean;
   readonly shouldShowDates: boolean;
   readonly shouldShowDurations: boolean;
   readonly shouldShowSizes: boolean;
+
+  /**
+   * The day distances are counted from, as its midnight in UTC. Left out, it is the current day.
+   */
+  readonly today?: Date;
 }
 
 /**
@@ -52,8 +68,8 @@ export function findValues(text: string, settings: FindValuesSettings): ValueMat
   if (settings.customRules.length > 0) {
     presets.push(() => findCustomValues(text, settings.customRules));
   }
-  if (settings.shouldShowDates) {
-    presets.push(() => findDates(text, { dateStyle: settings.dateStyle, locale: settings.locale }));
+  if (settings.shouldShowDates || settings.relativeDateForm !== RelativeDateForm.Off) {
+    presets.push(() => findDates(text, { ...settings, dateStyle: settings.shouldShowDates ? settings.dateStyle : null, locale: settings.locale }));
   }
   if (settings.shouldGroupPhoneNumbers) {
     presets.push(() => findPhoneNumbers(text));

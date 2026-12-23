@@ -6,6 +6,11 @@ import {
   matchAtBoundaries,
   ValuePreset
 } from '../values/value-match.ts';
+import {
+  formatRelativeDate,
+  getToday,
+  RelativeDateForm
+} from './relative-date.ts';
 
 /**
  * How long the reader's form of a date is, as `Intl.DateTimeFormat` names it.
@@ -36,18 +41,61 @@ export enum DateStyle {
  * The settings that decide how dates are shown.
  */
 export interface FindDatesSettings {
-  readonly dateStyle: DateStyle;
+  /**
+   * How long the reader's form of a date is, or `null` to keep the date as written.
+   */
+  readonly dateStyle: DateStyle | null;
 
   /**
    * The locale to show dates in. `undefined` is the reader's own.
    */
   readonly locale: string | undefined;
+
+  /**
+   * Where a date's distance from today is shown.
+   */
+  readonly relativeDateForm: RelativeDateForm;
+
+  /**
+   * The most days a date may be from today for its distance to be shown.
+   */
+  readonly relativeDateMaxDays: number;
+
+  /**
+   * The day distances are counted from, as its midnight in UTC. Left out, it is the current day.
+   */
+  readonly today?: Date;
+}
+
+interface DateForms {
+  readonly display: string;
+  readonly printDisplay?: string;
+  readonly tooltip?: string;
 }
 
 interface DateParts {
   readonly day: number;
   readonly month: number;
   readonly year: number;
+}
+
+interface GetDateFormsParams {
+  /**
+   * The date in the reader's form, or as written when dates are not reformatted.
+   */
+  readonly absoluteDate: string;
+
+  /**
+   * The date's distance from today, or `null` when it is not shown.
+   */
+  readonly relativeDate: null | string;
+
+  readonly relativeDateForm: RelativeDateForm;
+
+  /**
+   * The date as written.
+   */
+  readonly written: string;
 }
 
 const MONTHS_IN_YEAR = 12;
@@ -59,15 +107,16 @@ const BEFORE_CHAR_REG_EXP = /[\p{L}\p{N}_./\\:#@+-]/u;
 const DATE_REG_EXP = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})(?![\p{L}\p{N}_]|[-./:]\p{N})/gu;
 
 /**
- * Finds the ISO 8601 calendar dates in a text, such as `2026-12-05`, to show in the reader's form while a copy keeps
- * the ISO form.
+ * Finds the ISO 8601 calendar dates in a text, such as `2026-12-05`, to show in the reader's form, with their distance
+ * from today, or both, while a copy keeps the ISO form.
  *
  * @param text - The text, such as one line of a note.
  * @param settings - The settings that decide how a date is shown.
  * @returns The dates, in text order.
  */
 export function findDates(text: string, settings: FindDatesSettings): ValueMatch[] {
-  const format = new Intl.DateTimeFormat(settings.locale, { dateStyle: settings.dateStyle, timeZone: 'UTC' });
+  const { dateStyle, locale, relativeDateForm, relativeDateMaxDays, today = getToday() } = settings;
+  const format = dateStyle === null ? null : new Intl.DateTimeFormat(locale, { dateStyle, timeZone: 'UTC' });
   const matches: ValueMatch[] = [];
   for (const match of matchAtBoundaries({ beforeCharRegExp: BEFORE_CHAR_REG_EXP, regExp: DATE_REG_EXP, text })) {
     const date = toUtcDate({
@@ -78,17 +127,43 @@ export function findDates(text: string, settings: FindDatesSettings): ValueMatch
     if (date === null) {
       continue;
     }
+    const written = match[0];
+    const relativeDate = relativeDateForm === RelativeDateForm.Off ? null : formatRelativeDate({ date, locale, maxDays: relativeDateMaxDays, today });
+    if (!format && relativeDate === null) {
+      continue;
+    }
     matches.push({
-      display: format.format(date),
+      ...getDateForms({ absoluteDate: format?.format(date) ?? written, relativeDate, relativeDateForm, written }),
       from: match.index,
       groups: [],
       kind: 'replaced',
       preset: ValuePreset.Date,
-      raw: match[0],
-      to: match.index + match[0].length
+      raw: written,
+      to: match.index + written.length
     });
   }
   return matches;
+}
+
+/**
+ * Builds what the reader sees of a date: on the screen, in a print or an export, and in the tooltip.
+ *
+ * @param params - The parameters.
+ * @returns The forms.
+ */
+function getDateForms(params: GetDateFormsParams): DateForms {
+  const { absoluteDate, relativeDate, relativeDateForm, written } = params;
+  if (relativeDate === null) {
+    return { display: absoluteDate };
+  }
+  // Keyed by the form, so a new form fails to compile until it is handled here.
+  const formsByRelativeDateForm: Readonly<Record<RelativeDateForm, DateForms>> = {
+    [RelativeDateForm.AfterDate]: { display: `${absoluteDate} (${relativeDate})`, printDisplay: absoluteDate },
+    [RelativeDateForm.InPlaceOfDate]: { display: relativeDate, printDisplay: absoluteDate },
+    [RelativeDateForm.Off]: { display: absoluteDate },
+    [RelativeDateForm.Tooltip]: { display: absoluteDate, tooltip: `${written} (${relativeDate})` }
+  };
+  return formsByRelativeDateForm[relativeDateForm];
 }
 
 function toUtcDate(parts: DateParts): Date | null {

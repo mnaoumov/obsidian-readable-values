@@ -113,18 +113,21 @@ class DecimalWidget extends WidgetType {
  * spans the widget still yields the text as written.
  */
 class ReplacedWidget extends WidgetType {
-  public constructor(private readonly match: ValueMatch, private readonly text: string) {
+  private readonly tooltip: string;
+
+  public constructor(private readonly match: ValueMatch, text: string) {
     super();
+    this.tooltip = match.tooltip ?? text;
   }
 
   public override eq(other: WidgetType): boolean {
-    return other instanceof ReplacedWidget && other.match.display === this.match.display && other.text === this.text;
+    return other instanceof ReplacedWidget && other.match.display === this.match.display && other.tooltip === this.tooltip;
   }
 
   public toDOM(view: EditorView): HTMLElement {
     const el = view.dom.ownerDocument.win.createSpan();
     el.classList.add(ValueCssClass.Value, ValueCssClass.Replaced, getPresetCssClass(this.match));
-    el.title = this.text;
+    el.title = this.tooltip;
     el.append(this.match.display);
     return el;
   }

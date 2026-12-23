@@ -11,6 +11,12 @@ import { Notice } from 'obsidian';
 const PLUGIN_ID = 'readable-values';
 
 const DEFAULT_LONG_NUMBER_MIN_DIGITS = 5;
+const DEFAULT_RELATIVE_DATE_MAX_DAYS = 365;
+
+/**
+ * A limit no date in this vault reaches, so its relative dates show whatever the day it is opened on.
+ */
+const DEMO_RELATIVE_DATE_MAX_DAYS = 36_500;
 
 /**
  * The settings a fresh install starts with, so exploring this vault can leave it as you found it.
@@ -21,6 +27,10 @@ const DEFAULT_SETTINGS = {
   dateStyle: 'medium',
   groupSeparator: 'gap',
   longNumberMinDigits: DEFAULT_LONG_NUMBER_MIN_DIGITS,
+  relativeDateForm: 'off',
+  relativeDateMaxDays: DEFAULT_RELATIVE_DATE_MAX_DAYS,
+  relativeDateScope: 'all-notes',
+  relativeDateScopeValue: '',
   shouldGroupBankDetails: true,
   shouldGroupCurrencyAmounts: true,
   shouldGroupLongNumbers: false,
@@ -83,4 +93,15 @@ export async function resetSettings(app: App): Promise<void> {
 export async function setSetting(app: App, key: keyof typeof DEFAULT_SETTINGS, value: boolean | number | string): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { [key]: value } });
   new Notice(`${key} is now ${JSON.stringify(value)}. It is live -- no reload needed.`);
+}
+
+/**
+ * Shows how far the dates of this vault are from today, however far that is.
+ *
+ * Manual equivalent: set **Relative dates** to the same form and **Relative date limit** to 36500 in
+ * **Settings -> Community plugins -> `Readable Values`**.
+ */
+export async function showRelativeDates(app: App, relativeDateForm: string): Promise<void> {
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { relativeDateForm, relativeDateMaxDays: DEMO_RELATIVE_DATE_MAX_DAYS } });
+  new Notice(`Relative dates are now ${JSON.stringify(relativeDateForm)}. It is live -- no reload needed.`);
 }

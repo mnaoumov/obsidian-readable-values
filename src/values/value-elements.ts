@@ -111,7 +111,10 @@ export function createValueElement(
       // The reader's form is drawn by CSS from `data-display`, which a selection never takes, and the text as written
       // stays, sized to nothing, so a selection copy still yields it. A hover shows it too.
       valueEl.dataset['display'] = match.display;
-      valueEl.title = text;
+      if (match.printDisplay !== undefined) {
+        valueEl.dataset['printDisplay'] = match.printDisplay;
+      }
+      valueEl.title = match.tooltip ?? text;
       valueEl.append(createSourceEl(doc, text));
       if (match.raw !== text) {
         // A custom rule can copy another form than the text as written, which only a button carries.

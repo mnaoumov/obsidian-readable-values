@@ -29,11 +29,21 @@ import {
 } from './notes/note-settings.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
+import {
+  getToday,
+  RelativeDateForm
+} from './presets/relative-date.ts';
 import { decorateValues } from './reading-view/decorate-values.ts';
 
 // Obsidian's typings name `@codemirror/state` through another resolution mode than this package does, so the field is
 // cast to this package's own `StateField`.
 const EDITOR_INFO_FIELD = castTo<StateField<MarkdownFileInfo>>(editorInfoField);
+
+/**
+ * How often the current day is checked. A timer set for midnight would run late after the device sleeps, since timers
+ * stop then.
+ */
+const DAY_CHECK_INTERVAL_IN_MILLISECONDS = 60_000;
 
 export class Plugin extends PluginBase {
   protected override async onloadImpl(): Promise<void> {
@@ -82,6 +92,19 @@ export class Plugin extends PluginBase {
       noteSignatures.set(file.path, newSignature);
       this.refreshViews();
     }));
+
+    // A relative date such as `2 days ago` is out of date once the day changes, so the open views are drawn again.
+    let drawnDay = getToday().getTime();
+    this.registerInterval(window.setInterval(() => {
+      const day = getToday().getTime();
+      if (day === drawnDay) {
+        return;
+      }
+      drawnDay = day;
+      if (pluginSettingsComponent.settings.relativeDateForm !== RelativeDateForm.Off) {
+        this.refreshViews();
+      }
+    }, DAY_CHECK_INTERVAL_IN_MILLISECONDS));
 
     const copyRaw = this.copyRawSafely.bind(this);
 

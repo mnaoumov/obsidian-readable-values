@@ -12,6 +12,7 @@ import {
   RuleScope
 } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
+import { RelativeDateForm } from '../presets/relative-date.ts';
 import {
   getNoteSettings,
   getNoteSettingsSignature
@@ -43,7 +44,26 @@ describe('getNoteSettings', () => {
   });
 });
 
+describe('getNoteSettings relative dates', () => {
+  it('shows them only in the notes the scope takes', () => {
+    const settings = Object.assign(createSettings(), { relativeDateForm: RelativeDateForm.AfterDate });
+    expect(getNoteSettings(settings, null).relativeDateForm).toBe(RelativeDateForm.AfterDate);
+    Object.assign(settings, { relativeDateScope: RuleScope.Folder, relativeDateScopeValue: 'Work' });
+    expect(getNoteSettings(settings, NOTE).relativeDateForm).toBe(RelativeDateForm.AfterDate);
+    expect(getNoteSettings(settings, { ...NOTE, path: 'Home/Plan.md' }).relativeDateForm).toBe(RelativeDateForm.Off);
+    expect(getNoteSettings(settings, null).relativeDateForm).toBe(RelativeDateForm.Off);
+  });
+});
+
 describe('getNoteSettingsSignature', () => {
+  it('changes with the tags while relative dates are shown and scoped by tag', () => {
+    const settings = Object.assign(createSettings(), { relativeDateScope: RuleScope.Tag, relativeDateScopeValue: 'billing' });
+    const untagged = { ...NOTE, tags: [] };
+    expect(getNoteSettingsSignature(settings, untagged)).toBe(getNoteSettingsSignature(settings, NOTE));
+    settings.relativeDateForm = RelativeDateForm.AfterDate;
+    expect(getNoteSettingsSignature(settings, untagged)).not.toBe(getNoteSettingsSignature(settings, NOTE));
+  });
+
   it('changes with the note\'s locale only, while no rule is scoped by property or tag', () => {
     const settings = createSettings();
     const signature = getNoteSettingsSignature(settings, NOTE);
