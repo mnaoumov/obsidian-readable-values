@@ -76,13 +76,6 @@
       "expect": "^9.0.5",
       "manualCheck": "Remove the override when eslint-plugin-obsidianmd reaches an eslint-plugin-n that declares minimatch >=11.0.8 (17.21.2 or later) and npm audit stays clean without it; then rerun npm run lint."
     },
-    "@mnaoumov/obsidian-lib": {
-      "section": "devDependencies",
-      "why": "Held at ~13.2.0 rather than a caret, so update-npm-deps.ps1 does not float it to 14: @mnaoumov/obsidian-dev-toolkit (16.2.0, its latest on 2026-12-20) peer-requires obsidian-lib up to ^13.0.0, and npm refuses the tree with lib 14 in it. This plugin uses nothing that 14 adds or renames.",
-      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
-      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
-      "manualCheck": "When obsidian-dev-toolkit peer-accepts ^14.0.0, put the range back to a caret, let the sweep float it, and delete this entry."
-    },
     "obsidian-integration-testing": {
       "section": "devDependencies",
       "why": "Held at ~18.4.0 rather than a caret, so update-npm-deps.ps1 does not float it to 19: obsidian-lib 13.2.0, held above, peer-requires obsidian-integration-testing ^18.1.0, and npm refuses 19 beside it.",
