@@ -9,7 +9,7 @@ import type { NoteContext } from '../notes/note-context.ts';
 import {
   createCustomRule,
   CustomRule,
-  isRuleInScope,
+  isNoteInScope,
   RuleScope
 } from './custom-rule.ts';
 
@@ -20,7 +20,7 @@ const NOTE: NoteContext = {
 };
 
 function isInScope(scope: RuleScope, scopeValue: string, note: NoteContext | null = NOTE): boolean {
-  return isRuleInScope(createCustomRule({ scope, scopeValue }), note);
+  return isNoteInScope(createCustomRule({ scope, scopeValue }), note);
 }
 
 describe('createCustomRule', () => {
@@ -31,7 +31,7 @@ describe('createCustomRule', () => {
   });
 });
 
-describe('isRuleInScope', () => {
+describe('isNoteInScope', () => {
   it('applies a rule for all notes everywhere, even outside any note', () => {
     expect(isInScope(RuleScope.AllNotes, '', null)).toBe(true);
   });

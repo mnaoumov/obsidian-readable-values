@@ -93,6 +93,12 @@ export interface ValueMatch {
   readonly preset: ValuePreset;
 
   /**
+   * The text a print or an export shows in place of {@link display}, for a form that is true only for now, such as
+   * `2 days ago`. Left out when the two are the same.
+   */
+  readonly printDisplay?: string;
+
+  /**
    * The raw form that the copy button of a `formatted` value copies. For the other kinds it is the text as written.
    */
   readonly raw: string;
@@ -101,6 +107,11 @@ export interface ValueMatch {
    * The offset the value ends at.
    */
   readonly to: number;
+
+  /**
+   * The tooltip of a `replaced` value. Left out, it is the text as written.
+   */
+  readonly tooltip?: string;
 }
 
 /**

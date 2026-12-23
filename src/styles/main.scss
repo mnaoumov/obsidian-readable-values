@@ -29,6 +29,15 @@ body {
   content: attr(data-display);
 }
 
+/**
+ * A print or a PDF export is read on another day, so it shows the date without its distance from today.
+ */
+@media print {
+  .readable-values-replaced[data-print-display]::before {
+    content: attr(data-print-display);
+  }
+}
+
 .readable-values-source {
   font-size: 0;
 }

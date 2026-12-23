@@ -71,6 +71,18 @@ beforeEach(() => {
   vi.spyOn(PluginSettingsTab.prototype, 'refresh').mockImplementation(() => undefined);
 });
 
+describe('PluginSettingsTab relative dates', () => {
+  it('asks for a scope value only when the scope needs one', () => {
+    function isScopeValueVisible(): unknown {
+      const definition = createTab().getSettingDefinitions().find((item) => 'name' in item && item.name === 'Relative date scope value');
+      return definition && 'visible' in definition && typeof definition.visible === 'function' ? definition.visible() : undefined;
+    }
+    expect(isScopeValueVisible()).toBe(false);
+    inputValues.relativeDateScope = RuleScope.Folder;
+    expect(isScopeValueVisible()).toBe(true);
+  });
+});
+
 describe('PluginSettingsTab custom rules', () => {
   it('says so when there are no rules', () => {
     expect(rulesList(createTab()).emptyState).toBe('No custom rules yet.');

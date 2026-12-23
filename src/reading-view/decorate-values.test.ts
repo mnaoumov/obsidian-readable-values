@@ -12,6 +12,7 @@ import type { DecorateValuesSettings } from './decorate-values.ts';
 import { GroupSeparator } from '../amounts/group-separator.ts';
 import { createCustomRule } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
+import { RelativeDateForm } from '../presets/relative-date.ts';
 import { ValueCssClass } from '../values/value-elements.ts';
 import { decorateValues } from './decorate-values.ts';
 
@@ -74,6 +75,21 @@ describe('decorateValues', () => {
     expect(valueEl?.classList.contains('readable-values-date')).toBe(true);
     expect(valueEl?.querySelector(`.${ValueCssClass.Source}`)?.textContent).toBe('2026-12-05');
     expect(el.textContent).toBe('Due 2026-12-05.');
+  });
+
+  it('draws a relative date with its print form apart, and keeps its text as written', () => {
+    const el = renderParagraph('Due 2026-12-05.', { settings: { relativeDateForm: RelativeDateForm.AfterDate, shouldShowDates: false, today: new Date('2026-12-07') } });
+    const valueEl = el.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`);
+    expect(valueEl?.dataset['display']).toBe('2026-12-05 (2 days ago)');
+    expect(valueEl?.dataset['printDisplay']).toBe('2026-12-05');
+    expect(el.textContent).toBe('Due 2026-12-05.');
+  });
+
+  it('shows a relative date in the tooltip only', () => {
+    const el = renderParagraph('Due 2026-12-05.', { settings: { relativeDateForm: RelativeDateForm.Tooltip, today: new Date('2026-12-07') } });
+    const valueEl = el.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`);
+    expect(valueEl?.dataset['display']).toBe('Dec 5, 2026');
+    expect(valueEl?.title).toBe('2026-12-05 (2 days ago)');
   });
 
   it('adds a copy button after an IBAN written in groups', () => {

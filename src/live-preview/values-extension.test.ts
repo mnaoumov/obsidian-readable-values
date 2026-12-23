@@ -22,6 +22,7 @@ import type { ValuesExtensionSettings } from './values-extension.ts';
 import { GroupSeparator } from '../amounts/group-separator.ts';
 import { createCustomRule } from '../custom-rules/custom-rule.ts';
 import { PluginSettings } from '../plugin-settings.ts';
+import { RelativeDateForm } from '../presets/relative-date.ts';
 import { NARROW_NO_BREAK_SPACE } from '../values/characters.ts';
 import { ValueCssClass } from '../values/value-elements.ts';
 import {
@@ -164,6 +165,22 @@ describe('createValuesExtension', () => {
     const valueEl = view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`);
     view.dispatch({ changes: { from: 12, insert: 'y' } });
     expect(view.contentDOM.querySelector(`.${ValueCssClass.Replaced}`)).toBe(valueEl);
+  });
+
+  it('draws a relative date again when the day changes, in the text and in the tooltip', () => {
+    const settings = { ...SETTINGS, relativeDateForm: RelativeDateForm.AfterDate, today: new Date('2026-12-07') };
+    const view = createView('Due 2026-12-05', { selection: 0, settings });
+    expect(replacedTexts(view)).toEqual(['Dec 5, 2026 (2 days ago)']);
+    currentSettings = { ...settings, today: new Date('2026-12-08') };
+    view.dispatch({ effects: refreshValuesEffect.of(null) });
+    expect(replacedTexts(view)).toEqual(['Dec 5, 2026 (3 days ago)']);
+
+    currentSettings = { ...settings, relativeDateForm: RelativeDateForm.Tooltip };
+    view.dispatch({ effects: refreshValuesEffect.of(null) });
+    currentSettings = { ...currentSettings, today: new Date('2026-12-08') };
+    view.dispatch({ effects: refreshValuesEffect.of(null) });
+    expect(view.contentDOM.querySelector<HTMLElement>(`.${ValueCssClass.Replaced}`)?.title).toBe('2026-12-05 (3 days ago)');
+    expect(view.state.doc.toString()).toBe('Due 2026-12-05');
   });
 
   it('draws a visible separator on the groups and in place of the decimal point', () => {

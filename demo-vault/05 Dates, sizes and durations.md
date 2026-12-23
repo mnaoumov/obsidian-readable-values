@@ -33,6 +33,38 @@ Manual equivalent: set **Date style** to **Full** in the settings tab.
 
 In Live Preview, put the cursor on a date to see and edit the text as written.
 
+## Relative dates
+
+**Relative dates** shows how far a date is from today, such as `2 days ago` or `in 3 weeks`, in your language. It works with or without **Show dates in your format**. The dates in this note may be far from today, so the buttons also raise **Relative date limit** to 36500 days:
+
+```code-button
+---
+caption: Show relative dates after the date
+---
+await require('/demoSetup.ts').showRelativeDates(app, 'after-date');
+```
+
+Manual equivalent: set **Relative dates** to **After the date** and **Relative date limit** to 36500 in the settings tab.
+
+```code-button
+---
+caption: Show relative dates in place of the date
+---
+await require('/demoSetup.ts').showRelativeDates(app, 'in-place-of-date');
+```
+
+Manual equivalent: set **Relative dates** to **In place of the date** and **Relative date limit** to 36500 in the settings tab.
+
+- The passport expires 2031-06-30.
+- The last backup ran 2026-12-20.
+
+A relative date alone hides which day it is, so **After the date** keeps both, and **In the tooltip only** leaves the text alone until you hover over the date. A distance is counted in days under two weeks, then in complete weeks, months and years.
+
+- **It follows the day.** An open note is redrawn within a minute after midnight.
+- **It stays out of an export.** A print or a PDF export shows the date alone, since it is read on another day. A copy gives the date as written.
+- **It stops at a limit.** `4 years ago` says little, so past **Relative date limit**, 365 days by default, only the date shows.
+- **It can be limited to some notes.** **Relative date scope** takes a folder, a tag or a property, the same choices a custom rule has, since a relative date suits a task list and not a contract.
+
 ## Sizes
 
 Turn on **Show sizes in larger units** to show a size in bytes in the largest binary unit it reaches:

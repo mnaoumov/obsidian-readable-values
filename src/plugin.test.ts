@@ -33,7 +33,10 @@ import {
 
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { Plugin } from './plugin.ts';
+import { RelativeDateForm } from './presets/relative-date.ts';
 import { ValueCssClass } from './values/value-elements.ts';
+
+const MILLISECONDS_IN_MINUTE = 60_000;
 
 interface PluginWithSettings {
   readonly pluginSettingsComponent: PluginSettingsComponent;
@@ -169,6 +172,30 @@ describe('ReadableValues', () => {
     await vi.waitFor(() => {
       expect(refreshViews).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('redraws the views once when the day changes, and only while relative dates are shown', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 23, 58, 30), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const other = new Plugin(App.createConfigured__().asOriginalType__(), plugin.manifest);
+      await other.onload();
+      const refreshViews = vi.spyOn(castTo<PluginWithSettings>(other), 'refreshViews');
+      const settings = castTo<PluginWithSettings>(other).pluginSettingsComponent.settings;
+
+      vi.advanceTimersByTime(2 * MILLISECONDS_IN_MINUTE);
+      expect(refreshViews).not.toHaveBeenCalled();
+
+      Object.assign(settings, { relativeDateForm: RelativeDateForm.AfterDate });
+      vi.setSystemTime(new Date(2026, 11, 23, 23, 58, 30));
+      vi.advanceTimersByTime(MILLISECONDS_IN_MINUTE);
+      expect(refreshViews).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(2 * MILLISECONDS_IN_MINUTE);
+      expect(refreshViews).toHaveBeenCalledTimes(1);
+      other.unload();
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitForAllAsyncOperations();
   });
 
   it('leaves Reading view alone when that setting is off, and refreshes the views on the change', async () => {

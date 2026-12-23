@@ -42,6 +42,14 @@ Find them in Obsidian under **Settings → Community plugins → `Readable Value
   - off by default, shown as **Show dates in your format**. Shows an ISO date such as `2026-12-05` the way your system writes dates. See [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>).
 - `dateStyle`
   - `medium` by default, shown as **Date style**. How long a shown date is: `short`, `medium`, `long` or `full`.
+- `relativeDateForm`
+  - `off` by default, shown as **Relative dates**. Where a date's distance from today, such as `2 days ago`, is shown: `after-date`, `in-place-of-date` or `tooltip`. See [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>).
+- `relativeDateMaxDays`
+  - 365 by default, shown as **Relative date limit**. The most days a date may be from today to show its distance. One or more.
+- `relativeDateScope`
+  - `all-notes` by default, shown as **Relative date scope**. Which notes show relative dates: `all-notes`, `folder`, `tag` or `property`.
+- `relativeDateScopeValue`
+  - empty by default, shown as **Relative date scope value** once the scope is not all notes. The folder, the tag, or the property as `name` or `name=value`.
 - `shouldShowSizes`
   - off by default, shown as **Show sizes in larger units**. Shows a size in bytes, such as `1536000000 B`, in the largest binary unit it reaches.
 - `shouldShowDurations`
