@@ -10,10 +10,10 @@ import { getNoteContext } from './note-context.ts';
 describe('getNoteContext', () => {
   it('reads the properties and tags of a note from the metadata cache', async () => {
     const app = App.createConfigured__().asOriginalType__();
-    await app.vault.create('Plan.md', '---\nnumberLocale: de\ntags: [work]\n---\nText #billing\n');
+    await app.vault.create('Plan.md', '---\nreadableValues:\n  numberLocale: de\ntags: [work]\n---\nText #billing\n');
     const note = getNoteContext(app, 'Plan.md');
     expect(note.path).toBe('Plan.md');
-    expect(note.frontmatter?.['numberLocale']).toBe('de');
+    expect(note.frontmatter?.['readableValues']).toEqual({ numberLocale: 'de' });
     expect(note.tags).toEqual(expect.arrayContaining(['#work', '#billing']));
   });
 

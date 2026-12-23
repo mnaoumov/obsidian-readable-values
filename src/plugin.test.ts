@@ -133,8 +133,8 @@ describe('ReadableValues', () => {
     expect(offrefSpy).toHaveBeenCalledTimes(2);
   });
 
-  it('reads single-separator numbers the way the note\'s numberLocale property does', async () => {
-    await plugin.app.vault.create('German.md', '---\nnumberLocale: de\n---\n');
+  it('reads single-separator numbers the way the note\'s readableValues.numberLocale property does', async () => {
+    await plugin.app.vault.create('German.md', '---\nreadableValues:\n  numberLocale: de\n---\n');
     const el = await postProcess('Paid 1.234', 'German.md');
     expect(el.querySelector<HTMLButtonElement>(`.${ValueCssClass.CopyButton}`)?.dataset['raw']).toBe('1234');
     const plainEl = await postProcess('Paid 1.234');
@@ -142,7 +142,7 @@ describe('ReadableValues', () => {
   });
 
   it('reads the note an editor shows, and no note when the editor shows none', async () => {
-    await plugin.app.vault.create('Swiss.md', '---\nnumberLocale: en-US\n---\n');
+    await plugin.app.vault.create('Swiss.md', '---\nreadableValues:\n  numberLocale: en-US\n---\n');
     const noteView = renderEditor('Swiss.md');
     expect(noteView.contentDOM.querySelector(`.${ValueCssClass.CopyButton}`)).not.toBeNull();
     const looseView = renderEditor(null);
@@ -153,19 +153,19 @@ describe('ReadableValues', () => {
 
   it('redraws the views when a drawn note\'s locale changes, and only then', async () => {
     const refreshViews = vi.spyOn(castTo<PluginWithSettings>(plugin), 'refreshViews');
-    const file = await plugin.app.vault.create('Changing.md', '---\nnumberLocale: de\n---\n');
+    const file = await plugin.app.vault.create('Changing.md', '---\nreadableValues:\n  numberLocale: de\n---\n');
     await plugin.app.vault.create('Untracked.md', 'x');
     await postProcess('1.234', 'Changing.md');
     refreshViews.mockClear();
 
-    await plugin.app.vault.modify(file, '---\nnumberLocale: de\n---\nMore text\n');
+    await plugin.app.vault.modify(file, '---\nreadableValues:\n  numberLocale: de\n---\nMore text\n');
     const untracked = plugin.app.vault.getFileByPath('Untracked.md');
     if (untracked) {
       await plugin.app.vault.modify(untracked, 'y');
     }
     expect(refreshViews).not.toHaveBeenCalled();
 
-    await plugin.app.vault.modify(file, '---\nnumberLocale: en\n---\n');
+    await plugin.app.vault.modify(file, '---\nreadableValues:\n  numberLocale: en\n---\n');
     await vi.waitFor(() => {
       expect(refreshViews).toHaveBeenCalledTimes(1);
     });

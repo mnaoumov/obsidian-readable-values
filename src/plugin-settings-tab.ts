@@ -26,7 +26,10 @@ import {
   compileRulePattern,
   findCustomValues
 } from './custom-rules/find-custom-values.ts';
-import { NUMBER_LOCALE_PROPERTY } from './notes/number-locale.ts';
+import {
+  NOTE_SETTINGS_PROPERTY,
+  NUMBER_LOCALE_KEY
+} from './notes/number-locale.ts';
 import { DateStyle } from './presets/find-dates.ts';
 import { NARROW_NO_BREAK_SPACE } from './values/characters.ts';
 
@@ -199,11 +202,11 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       {
         desc: createFragment((f) => {
           f.appendText('A note can read such numbers its own way: set its ');
-          appendCodeBlock(f, NUMBER_LOCALE_PROPERTY);
-          f.appendText(' property to a language tag, such as ');
-          appendCodeBlock(f, 'de');
-          f.appendText(' or ');
-          appendCodeBlock(f, 'en-US');
+          appendCodeBlock(f, NOTE_SETTINGS_PROPERTY);
+          f.appendText(' property to a mapping whose ');
+          appendCodeBlock(f, NUMBER_LOCALE_KEY);
+          f.appendText(' is a language tag, such as ');
+          appendCodeBlock(f, `${NOTE_SETTINGS_PROPERTY}: { ${NUMBER_LOCALE_KEY}: de }`);
           f.appendText(', and the group mark of that language decides. A tag the platform does not know falls back to the setting above.');
         }),
         name: 'Per-note number locale'

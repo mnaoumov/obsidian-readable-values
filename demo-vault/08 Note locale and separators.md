@@ -1,18 +1,26 @@
 ---
-numberLocale: de
+readableValues:
+  numberLocale: de
 ---
 
 # Note locale and separators
 
-This note is written in German style, and its `numberLocale` property says so. That property decides how a number with one separator and no decimal part is read in this note, and a setting can draw a visible separator between digit groups that no copy ever carries.
+This note is written in German style, and its `readableValues` property says so. That property decides how a number with one separator and no decimal part is read in this note, and a setting can draw a visible separator between digit groups that no copy ever carries.
 
 ## A note's own number locale
 
-`1.234` is one thousand two hundred and thirty-four in German, and one point two three four in English. Outside this note, the **Single separator** setting leaves such a number alone by default. Here, the `numberLocale: de` property reads the dot as a digit-group mark:
+`1.234` is one thousand two hundred and thirty-four in German, and one point two three four in English. Outside this note, the **Single separator** setting leaves such a number alone by default. Here, `numberLocale` inside the `readableValues` property reads the dot as a digit-group mark:
+
+```yaml
+---
+readableValues:
+  numberLocale: de
+---
+```
 
 - The rent is 1.250 a month.
 
-That number has a copy button that copies `1250`. Set the property to any language tag, such as `en-US` or `fr`, and the group mark of that language decides: a comma for English, a dot for German, and neither for French, whose group mark is a space. A tag the platform does not know falls back to the **Single separator** setting.
+That number has a copy button that copies `1250`. Set `numberLocale` to any language tag, such as `en-US` or `fr`, and the group mark of that language decides: a comma for English, a dot for German, and neither for French, whose group mark is a space. A tag the platform does not know, or a `readableValues` property of another shape, falls back to the **Single separator** setting.
 
 ## A visible separator
 

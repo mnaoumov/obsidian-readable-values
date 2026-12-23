@@ -5,7 +5,10 @@ import {
 } from 'vitest';
 
 import { AmbiguousSeparator } from '../amounts/ambiguous-separator.ts';
-import { getLocaleAmbiguousSeparator } from './number-locale.ts';
+import {
+  getLocaleAmbiguousSeparator,
+  getNoteNumberLocale
+} from './number-locale.ts';
 
 describe('getLocaleAmbiguousSeparator', () => {
   it('reads the group mark of the locale', () => {
@@ -16,8 +19,24 @@ describe('getLocaleAmbiguousSeparator', () => {
   });
 
   it('knows nothing of a value that is not a locale the platform knows', () => {
-    expect(getLocaleAmbiguousSeparator(42)).toBeNull();
+    expect(getLocaleAmbiguousSeparator(null)).toBeNull();
     expect(getLocaleAmbiguousSeparator('not a tag!')).toBeNull();
     expect(getLocaleAmbiguousSeparator('xx')).toBeNull();
+  });
+});
+
+describe('getNoteNumberLocale', () => {
+  it('reads the locale inside the plugin\'s own property', () => {
+    expect(getNoteNumberLocale({ readableValues: { numberLocale: 'de' } })).toBe('de');
+  });
+
+  it('reads no locale from a note that sets none, or sets it in the wrong shape', () => {
+    expect(getNoteNumberLocale(undefined)).toBeNull();
+    expect(getNoteNumberLocale({ numberLocale: 'de' })).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: null })).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: 'de' })).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: ['de'] })).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: {} })).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: { numberLocale: 42 } })).toBeNull();
   });
 });

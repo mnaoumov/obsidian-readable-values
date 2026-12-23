@@ -27,7 +27,7 @@ Find them in Obsidian under **Settings → Community plugins → `Readable Value
 - `shouldShowCopyButton`
   - on by default, shown as **Copy button for formatted numbers**. See [02 Formatted numbers](<./02 Formatted numbers.md>).
 - `ambiguousSeparator`
-  - `skip` by default, shown as **Single separator**. How to read a number with one kind of separator and no decimal part: `skip` leaves it alone, `comma` reads a comma as a digit-group mark, and `dot` reads a dot as one. A note's own `numberLocale` property, such as `numberLocale: de`, overrides it for that note.
+  - `skip` by default, shown as **Single separator**. How to read a number with one kind of separator and no decimal part: `skip` leaves it alone, `comma` reads a comma as a digit-group mark, and `dot` reads a dot as one. A note's own `readableValues.numberLocale` property, such as `readableValues: { numberLocale: de }`, overrides it for that note.
 
 ## Phone numbers and bank details
 
