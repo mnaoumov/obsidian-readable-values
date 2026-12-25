@@ -83,13 +83,6 @@
       "expect": "^18.1.0",
       "manualCheck": "Lift together with the obsidian-lib hold: obsidian-lib 14 admits obsidian-integration-testing 19."
     },
-    "dprint": {
-      "section": "devDependencies",
-      "why": "Clears GHSA-fxr8-mv7q-6p94 (malware in @dprint/darwin-x64 0.67.1, critical, published 2026-12-21, no patched version). dprint 0.67.1 pins every platform binary at 0.67.1 and is the newest release, so the only way out is back to 0.66.3, whose binaries the advisory does not name. @mnaoumov/typescript-dev-toolkit 15.3.0 declares dprint ^0.67.1, so this exact devDependency, with the \"$dprint\" override, goes below its range; as an override alone npm nests it under the toolkit and npx dprint no longer finds it. Dev tooling only, never shipped.",
-      "check": "npm view dprint version",
-      "expect": "0.67.1",
-      "manualCheck": "Delete the override and this entry once a dprint release after 0.67.1 is out and npm audit is clean on it, or once typescript-dev-toolkit holds dprint itself."
-    },
     "sass-embedded": {
       "section": "devDependencies",
       "why": "Held at ~1.109.0 rather than a caret, so update-npm-deps.ps1 does not float it to 2: vite 8 (reached through astro, vitest and @mnaoumov/obsidian-dev-toolkit) declares the optional peer sass-embedded ^1.70.0, and with 2.2.0 at the root npm refuses to resolve the tree again (2026-12-20). Other plugins by the same author carry the same hold.",
