@@ -10,6 +10,8 @@ import {
   getNoteNumberLocale
 } from './number-locale.ts';
 
+const PLUGIN_NAME = 'Readable Values';
+
 describe('getLocaleAmbiguousSeparator', () => {
   it('reads the group mark of the locale', () => {
     expect(getLocaleAmbiguousSeparator('en-US')).toBe(AmbiguousSeparator.Comma);
@@ -27,16 +29,16 @@ describe('getLocaleAmbiguousSeparator', () => {
 
 describe('getNoteNumberLocale', () => {
   it('reads the locale inside the plugin\'s own property', () => {
-    expect(getNoteNumberLocale({ readableValues: { numberLocale: 'de' } })).toBe('de');
+    expect(getNoteNumberLocale({ readableValues: { numberLocale: 'de' } }, PLUGIN_NAME)).toBe('de');
   });
 
   it('reads no locale from a note that sets none, or sets it in the wrong shape', () => {
-    expect(getNoteNumberLocale(undefined)).toBeNull();
-    expect(getNoteNumberLocale({ numberLocale: 'de' })).toBeNull();
-    expect(getNoteNumberLocale({ readableValues: null })).toBeNull();
-    expect(getNoteNumberLocale({ readableValues: 'de' })).toBeNull();
-    expect(getNoteNumberLocale({ readableValues: ['de'] })).toBeNull();
-    expect(getNoteNumberLocale({ readableValues: {} })).toBeNull();
-    expect(getNoteNumberLocale({ readableValues: { numberLocale: 42 } })).toBeNull();
+    expect(getNoteNumberLocale(undefined, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ numberLocale: 'de' }, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: null }, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: 'de' }, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: ['de'] }, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: {} }, PLUGIN_NAME)).toBeNull();
+    expect(getNoteNumberLocale({ readableValues: { numberLocale: 42 } }, PLUGIN_NAME)).toBeNull();
   });
 });

@@ -61,6 +61,7 @@ export class Plugin extends PluginBase {
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
+          pluginName: this.manifest.name,
           pluginSettingsComponent
         })
       })
@@ -74,9 +75,9 @@ export class Plugin extends PluginBase {
       let note: NoteContext | null = null;
       if (path !== null) {
         note = getNoteContext(this.app, path);
-        noteSignatures.set(path, getNoteSettingsSignature(settings, note));
+        noteSignatures.set(path, getNoteSettingsSignature(settings, note, this.manifest.name));
       }
-      return getNoteSettings(settings, note);
+      return getNoteSettings(settings, note, this.manifest.name);
     };
 
     this.registerEvent(this.app.metadataCache.on('changed', (file) => {
@@ -84,7 +85,7 @@ export class Plugin extends PluginBase {
       if (signature === undefined) {
         return;
       }
-      const newSignature = getNoteSettingsSignature(pluginSettingsComponent.settings, getNoteContext(this.app, file.path));
+      const newSignature = getNoteSettingsSignature(pluginSettingsComponent.settings, getNoteContext(this.app, file.path), this.manifest.name);
       if (newSignature === signature) {
         return;
       }

@@ -1,3 +1,4 @@
+import type { PluginSettingsTabBaseConstructorParams } from '@mnaoumov/obsidian-lib/plugin/plugin-settings-tab';
 import type { ValueComponentWithChangeTracking } from '@mnaoumov/obsidian-lib/setting-components/value-component-with-change-tracking';
 import type { SettingEx } from '@mnaoumov/obsidian-lib/setting-ex';
 import type { ValidationMessageHolder } from '@mnaoumov/obsidian-lib/validation';
@@ -8,6 +9,7 @@ import type {
 } from 'obsidian';
 
 import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
+import { getNoteSettingsKey } from '@mnaoumov/obsidian-lib/note-settings-key';
 import { PluginSettingsTabBase } from '@mnaoumov/obsidian-lib/plugin/plugin-settings-tab';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { noop } from '@mnaoumov/typescript-lib/function';
@@ -26,10 +28,7 @@ import {
   compileRulePattern,
   findCustomValues
 } from './custom-rules/find-custom-values.ts';
-import {
-  NOTE_SETTINGS_PROPERTY,
-  NUMBER_LOCALE_KEY
-} from './notes/number-locale.ts';
+import { NUMBER_LOCALE_KEY } from './notes/number-locale.ts';
 import { DateStyle } from './presets/find-dates.ts';
 import { RelativeDateForm } from './presets/relative-date.ts';
 import { NARROW_NO_BREAK_SPACE } from './values/characters.ts';
@@ -81,6 +80,16 @@ interface PluginSettingsTabBindRulePropertyParams<RulePropertyName extends keyof
 }
 
 /**
+ * Parameters for creating a {@link PluginSettingsTab}.
+ */
+interface PluginSettingsTabConstructorParams extends PluginSettingsTabBaseConstructorParams<PluginSettings> {
+  /**
+   * The plugin's name, which the note property that holds a note's own settings is named after.
+   */
+  readonly pluginName: string;
+}
+
+/**
  * Parameters for {@link PluginSettingsTab.createRuleTextRenderer}.
  */
 interface PluginSettingsTabCreateRuleTextRendererParams {
@@ -113,6 +122,13 @@ type TextRulePropertyName = 'copyAs' | 'name' | 'pattern' | 'sampleText' | 'scop
  * no read/write plumbing to maintain.
  */
 export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
+  private readonly noteSettingsKey: string;
+
+  public constructor(params: PluginSettingsTabConstructorParams) {
+    super(params);
+    this.noteSettingsKey = getNoteSettingsKey(params.pluginName);
+  }
+
   protected override getSettingDefinitionItems(): SettingDefinitionItem[] {
     return [
       this.settingEx({
@@ -215,11 +231,11 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       {
         desc: createFragment((f) => {
           f.appendText('A note can read such numbers its own way: set its ');
-          appendCodeBlock(f, NOTE_SETTINGS_PROPERTY);
+          appendCodeBlock(f, this.noteSettingsKey);
           f.appendText(' property to a mapping whose ');
           appendCodeBlock(f, NUMBER_LOCALE_KEY);
           f.appendText(' is a language tag, such as ');
-          appendCodeBlock(f, `${NOTE_SETTINGS_PROPERTY}: { ${NUMBER_LOCALE_KEY}: de }`);
+          appendCodeBlock(f, `${this.noteSettingsKey}: { ${NUMBER_LOCALE_KEY}: de }`);
           f.appendText(', and the group mark of that language decides. A tag the platform does not know falls back to the setting above.');
         }),
         name: 'Per-note number locale'

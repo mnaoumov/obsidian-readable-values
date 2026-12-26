@@ -112,6 +112,7 @@ function createTab(): PluginSettingsTab {
 
   return new PluginSettingsTab({
     plugin: new Plugin(App.createConfigured__().asOriginalType__(), manifest),
+    pluginName: 'Readable Values',
     pluginSettingsComponent: new PluginSettingsComponent({
       dataHandler,
       pluginEventSource: new AsyncEvents<PluginEventMap>()
