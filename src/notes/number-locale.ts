@@ -1,14 +1,19 @@
+import { extractNoteSettings } from '@mnaoumov/obsidian-lib/note-settings';
+import { isString } from '@mnaoumov/typescript-lib/type-guards';
+
 import { AmbiguousSeparator } from '../amounts/ambiguous-separator.ts';
 
 /**
- * The note property that holds the note's own settings: the plugin's name in camelCase.
- */
-export const NOTE_SETTINGS_PROPERTY = 'readableValues';
-
-/**
- * The member of {@link NOTE_SETTINGS_PROPERTY} that names the locale a note's numbers are written in, such as `de`.
+ * The member of the note's `readableValues` property that names the locale a note's numbers are written in, such as `de`.
  */
 export const NUMBER_LOCALE_KEY = 'numberLocale';
+
+/**
+ * The settings a note can override under its `readableValues` property.
+ */
+interface ReadableValuesNoteSettings {
+  readonly numberLocale: string;
+}
 
 // Large enough to be grouped in every locale, including those that group only from five digits, such as Spanish.
 const SAMPLE_NUMBER = 1_234_567.5;
@@ -51,13 +56,14 @@ export function getLocaleAmbiguousSeparator(locale: null | string): AmbiguousSep
  * Reads the locale a note's numbers are written in, from its `readableValues.numberLocale` property.
  *
  * @param frontmatter - The note's properties, or `undefined` when it has none.
+ * @param pluginName - The plugin's name, which the property is named after.
  * @returns The locale as written, or `null` when the note sets none or sets it in the wrong shape.
  */
-export function getNoteNumberLocale(frontmatter: Readonly<Record<string, unknown>> | undefined): null | string {
-  const noteSettings = frontmatter?.[NOTE_SETTINGS_PROPERTY];
-  if (typeof noteSettings !== 'object' || noteSettings === null) {
-    return null;
-  }
-  const locale = (noteSettings as Readonly<Record<string, unknown>>)[NUMBER_LOCALE_KEY];
-  return typeof locale === 'string' ? locale : null;
+export function getNoteNumberLocale(frontmatter: Readonly<Record<string, unknown>> | undefined, pluginName: string): null | string {
+  const noteSettings = extractNoteSettings<ReadableValuesNoteSettings>({
+    frontmatter,
+    pluginName,
+    typeGuards: { [NUMBER_LOCALE_KEY]: isString }
+  });
+  return noteSettings.numberLocale ?? null;
 }

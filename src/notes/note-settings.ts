@@ -33,12 +33,13 @@ export interface GlobalSettings extends ValuesExtensionSettings {
  *
  * @param settings - The plugin settings, which apply to every note.
  * @param note - The note, or `null` when the value is in no known note.
+ * @param pluginName - The plugin's name, which the note's own settings property is named after.
  * @returns The settings for the note.
  */
-export function getNoteSettings(settings: GlobalSettings, note: NoteContext | null): ValuesExtensionSettings {
+export function getNoteSettings(settings: GlobalSettings, note: NoteContext | null, pluginName: string): ValuesExtensionSettings {
   return {
     ...settings,
-    ambiguousSeparator: getLocaleAmbiguousSeparator(getNoteNumberLocale(note?.frontmatter)) ?? settings.ambiguousSeparator,
+    ambiguousSeparator: getLocaleAmbiguousSeparator(getNoteNumberLocale(note?.frontmatter, pluginName)) ?? settings.ambiguousSeparator,
     customRules: settings.customRules.filter((rule) => rule.isEnabled && isNoteInScope(rule, note)),
     relativeDateForm: isNoteInScope({ scope: settings.relativeDateScope, scopeValue: settings.relativeDateScopeValue }, note)
       ? settings.relativeDateForm
@@ -52,15 +53,16 @@ export function getNoteSettings(settings: GlobalSettings, note: NoteContext | nu
  *
  * @param settings - The plugin settings, which apply to every note.
  * @param note - The note.
+ * @param pluginName - The plugin's name, which the note's own settings property is named after.
  * @returns A string that changes whenever the note's settings may change.
  */
-export function getNoteSettingsSignature(settings: GlobalSettings, note: NoteContext): string {
+export function getNoteSettingsSignature(settings: GlobalSettings, note: NoteContext, pluginName: string): string {
   const scopes = new Set(settings.customRules.filter((rule) => rule.isEnabled).map((rule) => rule.scope));
   if (settings.relativeDateForm !== RelativeDateForm.Off) {
     scopes.add(settings.relativeDateScope);
   }
   return JSON.stringify([
-    getNoteNumberLocale(note.frontmatter),
+    getNoteNumberLocale(note.frontmatter, pluginName),
     scopes.has(RuleScope.Property) ? note.frontmatter ?? null : null,
     scopes.has(RuleScope.Tag) ? note.tags : null
   ]);

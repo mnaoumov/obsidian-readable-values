@@ -211,6 +211,7 @@ function createTab(): PluginSettingsTab {
   });
   return new PluginSettingsTab({
     plugin: strictProxy<Plugin>({ app: App.createConfigured__().asOriginalType__(), manifest: { id: 'readable-values' } }),
+    pluginName: 'Readable Values',
     pluginSettingsComponent
   });
 }

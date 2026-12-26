@@ -64,7 +64,7 @@ describe('ReadableValues', () => {
       description: 'test',
       id: 'test-plugin',
       minAppVersion: '0.0.0',
-      name: 'Test Plugin',
+      name: 'Readable Values',
       version: '0.0.0'
     };
     plugin = new Plugin(App.createConfigured__().asOriginalType__(), manifest);
