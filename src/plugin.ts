@@ -2,7 +2,6 @@ import type { StateField } from '@codemirror/state';
 import type { MarkdownFileInfo } from 'obsidian';
 
 import { dispatchToAllMarkdownEditorViews } from '@mnaoumov/obsidian-lib/codemirror/markdown-editor-views';
-import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { PluginDataHandler } from '@mnaoumov/obsidian-lib/data-handler';
@@ -46,6 +45,10 @@ const EDITOR_INFO_FIELD = castTo<StateField<MarkdownFileInfo>>(editorInfoField);
 const DAY_CHECK_INTERVAL_IN_MILLISECONDS = 60_000;
 
 export class Plugin extends PluginBase {
+  protected override getGitHubRepo(): string {
+    return 'mnaoumov/obsidian-readable-values';
+  }
+
   protected override async onloadImpl(): Promise<void> {
     const pluginSettingsComponent = this.addChild(
       new PluginSettingsComponent({
@@ -57,6 +60,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        commandHandlerComponent: this.commandHandlerComponent,
         gitHubRepo: 'mnaoumov/obsidian-readable-values',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
@@ -135,13 +139,6 @@ export class Plugin extends PluginBase {
     });
 
     await this.commandHandlerComponent.registerCommandHandlers(() => [
-      // `OpenBugReportCommandHandler` opens the bug form in `.github/ISSUE_TEMPLATE/` with the plugin version, the
-      // Obsidian version and the operating system already filled in, which is why it is registered only with the forms.
-      new OpenBugReportCommandHandler({
-        app: this.app,
-        gitHubRepo: 'mnaoumov/obsidian-readable-values',
-        pluginId: this.manifest.id
-      }),
       new OpenDemoVaultCommandHandler({
         app: this.app,
         pluginId: this.manifest.id,

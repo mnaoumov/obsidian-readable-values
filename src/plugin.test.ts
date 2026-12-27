@@ -103,8 +103,10 @@ describe('ReadableValues', () => {
     expect(Plugin.prototype).toBeInstanceOf(ObsidianPlugin);
   });
 
-  it('registers the Report a bug command', () => {
+  it('registers the Report a bug, Request a feature and Start a discussion commands', () => {
     expect(PluginHost.fromOriginalType2__(plugin).commands__.has('report-bug')).toBe(true);
+    expect(PluginHost.fromOriginalType2__(plugin).commands__.has('request-feature')).toBe(true);
+    expect(PluginHost.fromOriginalType2__(plugin).commands__.has('start-discussion')).toBe(true);
   });
 
   it('registers the Live Preview extension', () => {
