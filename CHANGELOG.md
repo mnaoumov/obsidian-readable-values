@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## 2.0.0
+
+This release has 1 breaking change, 2 new features, 2 fixes and 6 documentation changes. 10 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Breaking changes
+
+- read a note's number locale from `readableValues.numberLocale`
+  - replace `numberLocale: de` in a note's properties with `readableValues: { numberLocale: de }`.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+- show how far a date is from today
+
+### Fixed
+
+- **settings:** never save the defaults over settings that could not be read
+- **notices:** keep plugin notices until read, close update notice on any button
+
+### Documentation
+
+- add .env.example with every key of .env
+- **agents:** drop the lifted `dprint` hold
+- **readme:** link the changelog from Documentation
+- note the feature tour section cap for new guides
+- **readme:** link the guides for the new presets, custom rules and note locale
+- record the dependency holds and the README changelog rule
+
 ## 1.1.0
 
 ### New
