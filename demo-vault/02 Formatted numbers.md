@@ -19,7 +19,7 @@ The button holds no text, so selecting and copying the line gives the number as 
 
 A number with one separator and no decimal part, such as 1,234 or 1.234, is one thousand and more in English and one and a fraction in German. These are left alone unless you say how to read them:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Read a single comma as a digit-group mark
 ---
@@ -30,7 +30,7 @@ Manual equivalent: choose **Comma groups digits** under **Single separator**.
 
 Now 1,234 has a button that copies `1234`, and 1.234 is still left alone. Choose **Dot groups digits** for the opposite reading.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

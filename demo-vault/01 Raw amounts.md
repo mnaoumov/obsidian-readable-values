@@ -19,7 +19,7 @@ Three letters that are not a currency code do not count: 12500 ABC stays as it i
 
 Numbers with no currency code are left alone by default, so 20260815 and 12500000 stay as written. Turn on **Group long numbers** to group every number with at least five integer digits:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Group long numbers
 ---
@@ -30,7 +30,7 @@ Manual equivalent: turn on **Group long numbers** in the settings tab.
 
 The default minimum of five digits keeps years such as 2026 as they are. Lower it to four to group those too:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Group long numbers from four digits
 ---
@@ -41,7 +41,7 @@ Manual equivalent: type 4 into **Long number digits**.
 
 When you are done, put every setting back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

@@ -6,7 +6,7 @@ A custom rule makes a value of your own readable: an order number, a ticket id, 
 
 Press the button to add a rule that shows `ORD12345` as `Order #12345` and copies the bare number:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Add the order-number rule
 ---
@@ -38,7 +38,7 @@ A lookbehind, a group that starts with `(?<=` or `(?<!`, is refused, because iOS
 
 Rules run before the presets, in the order of the list, so a rule wins over a preset that would read the same text.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

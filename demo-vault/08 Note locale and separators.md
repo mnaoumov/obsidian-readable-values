@@ -26,7 +26,7 @@ That number has a copy button that copies `1250`. Set `numberLocale` to any lang
 
 A gap between digit groups is the default, because it is spacing and never text. If you would rather see the marks you are used to, pick one in **Digit group separator**:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show commas between digit groups
 ---
@@ -41,7 +41,7 @@ The amount now reads `5,539,000.50`, yet a copy still gives `5539000.50`: the ma
 
 The separator applies to raw amounts only. Phone numbers and bank account numbers keep their gaps.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

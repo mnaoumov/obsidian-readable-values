@@ -62,7 +62,7 @@ Find them in Obsidian under **Settings → Community plugins → `Readable Value
 
 ## Try it
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn off the copy buttons
 ---
@@ -71,7 +71,7 @@ await require('/demoSetup.ts').setSetting(app, 'shouldShowCopyButton', false);
 
 Manual equivalent: turn off **Copy button for formatted numbers**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

@@ -25,7 +25,7 @@ Only a number whose check digits are right counts, so a mistyped IBAN stays as w
 
 An IBAN already written in groups, as a bank statement prints it, keeps its text and gets a copy button that copies it with no spaces: GB82 WEST 1234 5698 7654 32.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn off bank account grouping
 ---
@@ -34,7 +34,7 @@ await require('/demoSetup.ts').setSetting(app, 'shouldGroupBankDetails', false);
 
 Manual equivalent: turn off **Group bank account numbers** in the settings tab.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn off phone number grouping
 ---
@@ -43,7 +43,7 @@ await require('/demoSetup.ts').setSetting(app, 'shouldGroupPhoneNumbers', false)
 
 Manual equivalent: turn off **Group phone numbers** in the settings tab.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---
