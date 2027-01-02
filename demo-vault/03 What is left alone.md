@@ -13,7 +13,7 @@ A plugin that decorates every run of digits would decorate things that are not a
 
 Even with **Group long numbers** on, none of the lines above changes. A date and a phone number have presets of their own, which never read them as amounts: see [04 Phone numbers and bank details](<./04 Phone numbers and bank details.md>) and [05 Dates, sizes and durations](<./05 Dates, sizes and durations.md>).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Group long numbers, to check
 ---
@@ -22,7 +22,7 @@ await require('/demoSetup.ts').setSetting(app, 'shouldGroupLongNumbers', true);
 
 Manual equivalent: turn on **Group long numbers** in the settings tab.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---

@@ -14,7 +14,7 @@ Now select that line and copy it. What you paste is `5539000 MXN`: the gap is sp
 
 Below this paragraph is a **code button**: a captioned rectangle. It is not a picture of a button. **Clicking it runs the code**, and the `</>` toggle beside the caption reveals the code it runs, so nothing here is a black box.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Group every number of five or more digits
 ---

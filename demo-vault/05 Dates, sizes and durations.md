@@ -8,7 +8,7 @@ They change the text you see, not only its spacing, so they are off by default.
 
 Turn on **Show dates in your format** to show an ISO date the way your system writes dates:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show dates in your format
 ---
@@ -22,7 +22,7 @@ Manual equivalent: turn on **Show dates in your format** in the settings tab.
 
 A day that does not exist, such as 2026-02-30, is left alone, and so is a date that is part of something longer, such as 2026-12-05T10:30. **Date style** picks how long the date is, from `12/5/26` to `Saturday, December 5, 2026` in English.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show dates in full
 ---
@@ -37,7 +37,7 @@ In Live Preview, put the cursor on a date to see and edit the text as written.
 
 **Relative dates** shows how far a date is from today, such as `2 days ago` or `in 3 weeks`, in your language. It works with or without **Show dates in your format**. The dates in this note may be far from today, so the buttons also raise **Relative date limit** to 36500 days:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show relative dates after the date
 ---
@@ -46,7 +46,7 @@ await require('/demoSetup.ts').showRelativeDates(app, 'after-date');
 
 Manual equivalent: set **Relative dates** to **After the date** and **Relative date limit** to 36500 in the settings tab.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show relative dates in place of the date
 ---
@@ -69,7 +69,7 @@ A relative date alone hides which day it is, so **After the date** keeps both, a
 
 Turn on **Show sizes in larger units** to show a size in bytes in the largest binary unit it reaches:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show sizes in larger units
 ---
@@ -87,7 +87,7 @@ The number and the unit need a space between them, and a size under 1024 B is le
 
 Turn on **Show durations in larger units** to show a duration in seconds or milliseconds in days, hours, minutes and seconds:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show durations in larger units
 ---
@@ -101,7 +101,7 @@ Manual equivalent: turn on **Show durations in larger units** in the settings ta
 
 A duration in seconds under a minute and one in milliseconds under a second are left alone, and so is `1990s`, because the unit needs a space before it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset the settings
 ---
